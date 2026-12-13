@@ -95,15 +95,18 @@ export const patentApi = {
     }
   },*/
 
-  getMyCases: async (page = 1) => {
+  getMyCases: async (page = 1, folderId = null) => {
   try {
+    const params = { page };
+    if (folderId) params.folder_id = folderId;
     const { data } = await fetchWithTimeout(
-      axiosInstance.get('/my-cases', { params: { page } }),
+      axiosInstance.get('/my-cases', { params }),
       TIMEOUT_MS
     );
     return {
       items: data.items || [],
       pagination: data.pagination || {},
+      folderId: data.folder_id ?? folderId ?? null,
     };
   } catch (error) {
     console.error('❌ getMyCases error:', error.message);

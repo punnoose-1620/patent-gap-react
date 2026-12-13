@@ -14,7 +14,7 @@ import NotificationBell from '../../components/dashboard/NotificationBell';
 import FetchBar from '../../components/dashboard/FetchBar';
 import { useUser } from '../../hooks/useUser';
 import FolderTabsBar from '../../components/dashboard/FolderTabsBar'
-import { useFolders, bucketCasesByFolder, UNSORTED_ID } from '../../hooks/useFolders'
+import { useFolders, UNSORTED_ID } from '../../hooks/useFolders'
 
 import {
   isAnalysisInFlight,
@@ -153,9 +153,8 @@ export default function DashboardPage() {
 
   const { folders, addCaseToFolder, removeCaseFromFolder } = useFolders()
   const [activeFolderId, setActiveFolderId] = useState(UNSORTED_ID)
-  
-
-  
+  // Tab badge totals: named folders from folder.cases; unsorted from /my-cases pagination
+  const [folderTotals, setFolderTotals] = useState({})
 
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isRefreshing, setIsRefreshing] = useState(false);
@@ -164,6 +163,8 @@ export default function DashboardPage() {
   const [alertDismissed, setAlertDismissed] = useState(false);
   const [isLoadingMore, setIsLoadingMore] = useState(false);
   const loadMoreRef = useRef(null);
+  const activeFolderIdRef = useRef(activeFolderId);
+  activeFolderIdRef.current = activeFolderId;
 
   const newPatent = { title: '', patentNumber: '' };
 
@@ -176,55 +177,71 @@ export default function DashboardPage() {
   
 }
 
-  useEffect(() => {
-    clearError();
-    handleLoadDashboard();
-    loadUserProfile();
+  const rememberFolderTotal = useCallback((folderId, total) => {
+    if (folderId == null || total == null) return;
+    setFolderTotals((prev) =>
+      prev[folderId] === total ? prev : { ...prev, [folderId]: total }
+    );
   }, []);
 
- /* useEffect(() => {
-  const handleVisibilityChange = () => {
-        if (document.visibilityState === 'visible') {
-          //handleLoadDashboard(); // ← fresh data including updated last_viewed
-          setTimeout(() => handleLoadDashboard(), 1000); // ← wait 1s for last_viewed write
-        }
-      };
-      document.addEventListener('visibilitychange', handleVisibilityChange);
-      return () => document.removeEventListener('visibilitychange', handleVisibilityChange);
-    }, []);*/
-
-    useEffect(() => {
-        // Only poll if any patent has an in-flight analysis
-        const hasInFlight = patents.patents.some(p =>
-          isAnalysisInFlight(p.infringement_analysis_status)
-        );
-
-        if (!hasInFlight) return;
-
-        const interval = setInterval(() => {
-          handleLoadDashboard(); // ← re-fetches all patents including updated statuses
-        }, 30 * 1000); // every 30s
-
-        return () => clearInterval(interval);
-      }, [patents.patents]);
-
-  const handleLoadDashboard = async () => {
+  const handleLoadDashboard = useCallback(async (folderId = activeFolderIdRef.current) => {
     console.log('🔐 Session:', JSON.parse(localStorage.getItem('session') || '{}'));
-    await Promise.all([loadPatents(1, false), loadStats()]);
-  };
+    const [meta] = await Promise.all([
+      loadPatents(1, false, folderId),
+      loadStats(),
+    ]);
+    if (meta?.total != null) rememberFolderTotal(folderId, meta.total);
+  }, [loadPatents, loadStats, rememberFolderTotal]);
+
+  useEffect(() => {
+    clearError();
+    loadUserProfile();
+    loadStats();
+  }, []);
+
+  // Folder-scoped list: reload page 1 whenever the active folder changes
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      const meta = await loadPatents(1, false, activeFolderId);
+      if (!cancelled && meta?.total != null) {
+        rememberFolderTotal(activeFolderId, meta.total);
+      }
+    })();
+    return () => { cancelled = true; };
+  }, [activeFolderId, loadPatents, rememberFolderTotal]);
+
+  useEffect(() => {
+      // Only poll if any patent has an in-flight analysis
+      const hasInFlight = patents.patents.some(p =>
+        isAnalysisInFlight(p.infringement_analysis_status)
+      );
+
+      if (!hasInFlight) return;
+
+      const interval = setInterval(() => {
+        handleLoadDashboard(activeFolderIdRef.current);
+      }, 30 * 1000); // every 30s
+
+      return () => clearInterval(interval);
+    }, [patents.patents, handleLoadDashboard]);
 
   const handleRefresh = async () => {
     setIsRefreshing(true);
-    await handleLoadDashboard();
+    await handleLoadDashboard(activeFolderId);
     setIsRefreshing(false);
   };
+
+  const handleSelectFolder = useCallback((folderId) => {
+    setActiveFolderId(folderId);
+  }, []);
 
   const loadMorePatents = useCallback(async () => {
     if (ui.loading || isLoadingMore || !patents.pagination.hasNext) return;
     setIsLoadingMore(true);
-    await loadPatents((patents.pagination.page || 1) + 1, true);
+    await loadPatents((patents.pagination.page || 1) + 1, true, activeFolderId);
     setIsLoadingMore(false);
-  }, [ui.loading, isLoadingMore, patents.pagination.hasNext, patents.pagination.page, loadPatents]);
+  }, [ui.loading, isLoadingMore, patents.pagination.hasNext, patents.pagination.page, loadPatents, activeFolderId]);
 
   useEffect(() => {
     const node = loadMoreRef.current;
@@ -238,7 +255,7 @@ export default function DashboardPage() {
 
     observer.observe(node);
     return () => observer.disconnect();
-  }, [loadMorePatents]);
+  }, [loadMorePatents, patents.patents.length, patents.pagination.hasNext]);
 
   const hasInitialized = useRef(false);
 
@@ -317,7 +334,7 @@ export default function DashboardPage() {
       if (targetFolderId !== UNSORTED_ID) {
         await addCaseToFolder(targetFolderId, patentId);
       }
-      await handleLoadDashboard(); // refresh patent list so folder membership updates
+      await handleLoadDashboard(activeFolderIdRef.current); // refresh current folder page
     } catch (e) {
       alert(e.message || 'Could not move patent');
     }
@@ -433,30 +450,13 @@ export default function DashboardPage() {
   });
 
   console.log('📊 Raw patent fields:', patents.patents);
-  
   console.log('📋 All statuses:', mappedPatents.map(p => ({ title: p.title, status: p.status, id: p.patentNumber, updates: p.hasUpdates, last_viewed: p.last_viewed, last_updated: p.last_updated })));
-  
-  const folderBuckets = bucketCasesByFolder(mappedPatents, folders)
-  const folderFilteredPatents = folderBuckets[activeFolderId] || []
-  console.log('Folder-filtered patents:', folderFilteredPatents);
 
-  console.log(
-  'Folder-filtered patents Title and high risk status:',
-  folderFilteredPatents.map(({ title, isHighRisk }) => ({ title, isHighRisk }))
-);
-  
+  // List is already folder-scoped by /my-cases?folder_id=… — only status/search filter client-side
+  const folderFilteredPatents = mappedPatents;
+
   const localHighRiskMatches = mappedPatents.filter(p => p.isHighRisk).length;
   const highRiskMatchesValue = patents.stats.highRiskMatches || localHighRiskMatches;
-
-  /*const statusFilteredPatents = (() => {
-    if (!statusFilter || statusFilter === 'all') return mappedPatents;
-    if (statusFilter === 'highRiskMatches') {
-      return mappedPatents.filter(p => p.isHighRisk);
-    }
-    const allowed = STAT_STATUS_MAP[statusFilter];
-    if (!allowed || allowed === 'all') return mappedPatents;
-    return mappedPatents.filter(p => allowed.includes(p.status));
-  })();*/
 
   const statusFilteredPatents = (() => {
       if (!statusFilter || statusFilter === 'all') return folderFilteredPatents;
@@ -485,7 +485,6 @@ export default function DashboardPage() {
   console.log('Active patents count:', activePatents.length);
   console.log('Closed patents count:', closedPatents.length);
 
-  // Replace the global-based counts with folder-scoped ones
   const scopedActive = folderFilteredPatents.filter(p =>
     ['patented', 'active'].includes(p.status)
   ).length;
@@ -495,6 +494,16 @@ export default function DashboardPage() {
   ).length;
 
   const scopedHighRisk = folderFilteredPatents.filter(p => p.isHighRisk).length;
+
+  // Tab badges: prefer folder.cases length; fall back to live pagination totals
+  const folderTabCounts = {
+    [UNSORTED_ID]: folderTotals[UNSORTED_ID] ?? 0,
+  };
+  folders.forEach((f) => {
+    const fromDoc = Array.isArray(f.cases) ? f.cases.length : null;
+    folderTabCounts[f._id] =
+      fromDoc != null ? fromDoc : (folderTotals[f._id] ?? 0);
+  });
 
 
   const sectionTitle = (() => {
@@ -540,7 +549,7 @@ export default function DashboardPage() {
         isOpen={sidebarOpen}
         onClose={() => setSidebarOpen(false)}
         activeFolderId={activeFolderId}
-        onSelectFolder={setActiveFolderId}
+        onSelectFolder={handleSelectFolder}
       />
 
       <main className="dash-main">
@@ -757,8 +766,8 @@ export default function DashboardPage() {
           <FolderTabsBar
             folders={folders}
             activeFolderId={activeFolderId}
-            onSelectFolder={setActiveFolderId}
-            counts={folderBuckets}
+            onSelectFolder={handleSelectFolder}
+            counts={folderTabCounts}
           />
 
           {/* ── Loading state ── */}
@@ -835,7 +844,6 @@ export default function DashboardPage() {
                   </div>
                 ))}
               </div>
-              <div ref={loadMoreRef} style={{ height: 1 }} />
               {isLoadingMore && (
                 <p style={{ textAlign: 'center', marginTop: 16, color: 'var(--ink3)', fontSize: 13 }}>
                   Loading more patents...
@@ -849,7 +857,10 @@ export default function DashboardPage() {
             </>
           )}
 
-         
+          {/* Always mount when more folder pages exist — even if current filter view is empty */}
+          {!ui.loading && patents.pagination.hasNext && (
+            <div ref={loadMoreRef} style={{ height: 1 }} aria-hidden />
+          )}
 
           {/* ── Weekly Search Section ── */}
           {!searchQuery.trim() && (!statusFilter || statusFilter === 'all') && (

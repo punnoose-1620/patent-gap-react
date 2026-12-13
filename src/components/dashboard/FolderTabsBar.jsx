@@ -20,7 +20,8 @@ export default function FolderTabsBar({ folders, activeFolderId, onSelectFolder,
     <div className="folder-tabs">
       {tabs.map((f) => {
         const isActive = activeFolderId === f._id || (!activeFolderId && f._id === UNSORTED_ID)
-        const count = counts?.[f._id]?.length ?? 0
+        const raw = counts?.[f._id]
+        const count = Array.isArray(raw) ? raw.length : (Number(raw) || 0)
         return (
           <button
             key={f._id}

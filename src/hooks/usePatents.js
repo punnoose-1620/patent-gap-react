@@ -19,12 +19,15 @@ export const usePatents = () => {
   const userId = session?.user_id || session?.user?.id || null;
 
   // ✅ Wrapped in useCallback — stable reference, won't cause infinite loops
-  const loadPatents = useCallback(async (page = 1, append = false) => {
+  // folderId: null (all), 'unsorted', or a folder uuid — maps to /my-cases?folder_id=
+  const loadPatents = useCallback(async (page = 1, append = false, folderId = null) => {
     try {
+      const apiFolderId =
+        folderId === '__unsorted__' ? 'unsorted' : (folderId || null);
 
-      const result = await patentApi.getMyCases(page);
+      const result = await patentApi.getMyCases(page, apiFolderId);
       const cases = result?.items || [];
-      console.log(`Loaded patents (page ${page}):`, cases);
+      console.log(`Loaded patents (page ${page}, folder=${apiFolderId}):`, cases);
       const pagination = result?.pagination || {};
       if (append) {
         dispatch(appendPatents(cases));
@@ -39,17 +42,13 @@ export const usePatents = () => {
         hasNext: !!pagination.has_next,
       }));
 
-
-     /* const calculatedStats = {
-        activeScans: cases.filter(c => c.status === 'processing').length,
-        patentsAnalyzed: cases.length,
-        highRiskMatches: cases.reduce((sum, c) => sum + (c.highRiskMatches || c.match_count || 0), 0),
-        clearedPatents: cases.filter(c => c.status === 'complete' && !c.matchCount).length,
+      return {
+        total: pagination.total || 0,
+        folderId: folderId || null,
       };
-      dispatch(setStats(calculatedStats));*/ // Stats are now loaded separately in loadStats()
-
     } catch (error) {
       console.error('Failed to load patents:', error);
+      return null;
     }
   }, [dispatch]); // ← only dispatch as dependency (it's stable from Redux)
 
