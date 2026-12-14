@@ -2756,6 +2756,7 @@ useEffect(() => {
           display: grid;
           grid-template-columns: 1fr 1fr;
           gap: 16px; margin-bottom: 20px;
+          align-items: start; /* don't stretch Case Info to match a long description */
         }
 
         /* ── Docs ── */

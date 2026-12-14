@@ -26,19 +26,26 @@ const ContextEditor = ({ caseId, initialValue, onSave, matchToRef }) => {
 
   useLayoutEffect(() => {
     const recompute = () => {
-      if (editing || expanded) {
+      if (editing) {
         setClampPx(null)
         return
       }
+      // Keep clampPx while expanded so "see less" can still render; only
+      // skip remeasuring until collapsed again.
+      if (expanded) return
       if (typeof window !== 'undefined' && window.innerWidth <= 900) {
         setClampPx(null)
         return
       }
 
-      const left = matchToRef?.current
+      // Use inner SectionCard heights — grid cells stretch to the row, so the
+      // wrapper offsetHeight is always equalized and would never trigger a clamp.
+      const leftWrap = matchToRef?.current
+      const left = leftWrap?.firstElementChild || leftWrap
       const rightCol = containerRef.current?.closest('[data-pd-context-col]')
+      const right = rightCol?.firstElementChild || rightCol
       const textWrap = textWrapRef.current
-      if (!left || !rightCol || !textWrap) {
+      if (!left || !right || !textWrap) {
         setClampPx(null)
         return
       }
@@ -47,7 +54,7 @@ const ContextEditor = ({ caseId, initialValue, onSave, matchToRef }) => {
       const prevMax = textWrap.style.maxHeight
       textWrap.style.maxHeight = 'none'
       const leftH = left.offsetHeight
-      const rightH = rightCol.offsetHeight
+      const rightH = right.offsetHeight
       const textH = textWrap.offsetHeight
       textWrap.style.maxHeight = prevMax
 
@@ -63,9 +70,10 @@ const ContextEditor = ({ caseId, initialValue, onSave, matchToRef }) => {
 
     recompute()
 
-    // Only observe the Case Information column — observing the context column
+    // Only observe the Case Information card — observing the context column
     // while clamping it would feedback-loop through ResizeObserver.
-    const left = matchToRef?.current
+    const leftWrap = matchToRef?.current
+    const left = leftWrap?.firstElementChild || leftWrap
     const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(recompute) : null
     if (ro && left) ro.observe(left)
     window.addEventListener('resize', recompute)
