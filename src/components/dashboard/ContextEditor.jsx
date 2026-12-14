@@ -1,20 +1,84 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useLayoutEffect, useRef } from 'react';
 import { patentApi } from '../../api/patentApi';
 
 
 // ─── Inline editable context/description ─────────────────────────────────────
-const ContextEditor = ({ caseId, initialValue, onSave }) => {
+// When `matchToRef` points at the sibling Case Information column, long
+// descriptions are clamped so this card ends on a similar line, with
+// "..... see more" to expand. Short descriptions are left alone.
+const ContextEditor = ({ caseId, initialValue, onSave, matchToRef }) => {
   const [editing, setEditing]     = useState(false)
   const [value, setValue]         = useState(initialValue || '')
   const [saving, setSaving]       = useState(false)
   const [saveError, setSaveError] = useState(null)
+  const [expanded, setExpanded]   = useState(false)
+  const [clampPx, setClampPx]     = useState(null)
   const textareaRef               = useRef()
+  const containerRef              = useRef(null)
+  const textWrapRef               = useRef(null)
 
   useEffect(() => { setValue(initialValue || '') }, [initialValue])
+
+  useEffect(() => {
+    setExpanded(false)
+    setClampPx(null)
+  }, [caseId])
+
+  useLayoutEffect(() => {
+    const recompute = () => {
+      if (editing || expanded) {
+        setClampPx(null)
+        return
+      }
+      if (typeof window !== 'undefined' && window.innerWidth <= 900) {
+        setClampPx(null)
+        return
+      }
+
+      const left = matchToRef?.current
+      const rightCol = containerRef.current?.closest('[data-pd-context-col]')
+      const textWrap = textWrapRef.current
+      if (!left || !rightCol || !textWrap) {
+        setClampPx(null)
+        return
+      }
+
+      // Measure natural heights with clamp temporarily cleared
+      const prevMax = textWrap.style.maxHeight
+      textWrap.style.maxHeight = 'none'
+      const leftH = left.offsetHeight
+      const rightH = rightCol.offsetHeight
+      const textH = textWrap.offsetHeight
+      textWrap.style.maxHeight = prevMax
+
+      if (rightH <= leftH + 2) {
+        setClampPx(prev => (prev == null ? prev : null))
+        return
+      }
+
+      const minLines = Math.round(13.5 * 1.7 * 4) // ~4 lines
+      const next = Math.max(textH - (rightH - leftH), minLines)
+      setClampPx(prev => (prev != null && Math.abs(prev - next) < 2 ? prev : next))
+    }
+
+    recompute()
+
+    // Only observe the Case Information column — observing the context column
+    // while clamping it would feedback-loop through ResizeObserver.
+    const left = matchToRef?.current
+    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(recompute) : null
+    if (ro && left) ro.observe(left)
+    window.addEventListener('resize', recompute)
+    return () => {
+      ro?.disconnect()
+      window.removeEventListener('resize', recompute)
+    }
+  }, [editing, expanded, value, caseId, initialValue, matchToRef])
    
   const startEdit = () => {
     setEditing(true)
     setSaveError(null)
+    setExpanded(true)
     setTimeout(() => {
       if (textareaRef.current) {
         textareaRef.current.focus()
@@ -53,11 +117,78 @@ const ContextEditor = ({ caseId, initialValue, onSave }) => {
   }
 
   if (!editing) {
+    const clamped = clampPx != null && !expanded
+
     return (
-      <div style={{ position: 'relative' }}>
-        <p style={{ fontSize: 13.5, color: 'var(--ink2)', lineHeight: 1.7, margin: 0, paddingRight: 32 }}>
-          {value || 'No description available.'}
-        </p>
+      <div ref={containerRef} style={{ position: 'relative' }}>
+        <div
+          ref={textWrapRef}
+          style={{
+            position: 'relative',
+            maxHeight: clamped ? clampPx : undefined,
+            overflow: clamped ? 'hidden' : undefined,
+            paddingRight: 32,
+          }}
+        >
+          <p style={{ fontSize: 13.5, color: 'var(--ink2)', lineHeight: 1.7, margin: 0 }}>
+            {value || 'No description available.'}
+          </p>
+
+          {clamped && (
+            <div
+              style={{
+                position: 'absolute',
+                left: 0,
+                right: 32,
+                bottom: 0,
+                paddingTop: 28,
+                background: 'linear-gradient(to bottom, rgba(245,242,236,0), var(--surf) 45%)',
+                pointerEvents: 'none',
+              }}
+            >
+              <button
+                type="button"
+                onClick={() => setExpanded(true)}
+                style={{
+                  pointerEvents: 'auto',
+                  background: 'none',
+                  border: 'none',
+                  padding: 0,
+                  margin: 0,
+                  cursor: 'pointer',
+                  fontSize: 13.5,
+                  lineHeight: 1.7,
+                  color: 'var(--accent)',
+                  fontFamily: 'inherit',
+                }}
+              >
+                ..... see more
+              </button>
+            </div>
+          )}
+        </div>
+
+        {expanded && clampPx != null && (
+          <button
+            type="button"
+            onClick={() => setExpanded(false)}
+            style={{
+              background: 'none',
+              border: 'none',
+              padding: '6px 0 0',
+              margin: 0,
+              cursor: 'pointer',
+              fontSize: 12,
+              color: 'var(--ink3)',
+              fontFamily: "'Inconsolata', monospace",
+              textTransform: 'uppercase',
+              letterSpacing: '0.08em',
+            }}
+          >
+            see less
+          </button>
+        )}
+
         <button
           onClick={startEdit}
           title="Edit description"

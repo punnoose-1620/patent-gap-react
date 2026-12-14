@@ -771,6 +771,8 @@ const PatentDetailPage = () => {
   const pollIntervalRef = useRef(null);
   // Ignore stale chart responses when caseId changes mid-flight
   const chartLoadGenRef = useRef(0);
+  // Case Information column — ContextEditor clamps description to this height
+  const caseInfoColRef = useRef(null);
 
   const mappedPatentsForBell = patents.patents.map(p => {
     /*const lastViewed  = p.last_viewed  ? new Date(p.last_viewed)  : null;
@@ -1851,6 +1853,7 @@ useEffect(() => {
 
           {/* ── Two-column info grid ── */}
           <div className="pd-two-col">
+            <div ref={caseInfoColRef} data-pd-case-info-col="">
             <SectionCard title="Case Information" eyebrow="Patent Data" icon={FileText}>
               <InfoRow icon={FileText} label="Original Title" value={title} />
               {caseData?.alias?.trim() && (
@@ -1886,12 +1889,15 @@ useEffect(() => {
               <InfoRow icon={Tag} label="Source" value={formatStatus(source)} />
               
               </SectionCard>
+            </div>
 
-            {/* Context & Description — editable */}
+            {/* Context & Description — editable; clamps to Case Information height when longer */}
+            <div data-pd-context-col="">
             <SectionCard title="Context & Description" eyebrow="Overview" icon={FileText}>
               <ContextEditor
                 caseId={caseId}
                 initialValue={description}
+                matchToRef={caseInfoColRef}
                 onSave={(newDesc) => setCaseData(prev => ({ ...prev, context: newDesc }))}
               />
 
@@ -1917,6 +1923,7 @@ useEffect(() => {
                 </div>
               )}
             </SectionCard>
+            </div>
           </div>
 
           {/* ── Search Limitations + Related IDs — side by side ── */}
