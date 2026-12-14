@@ -757,6 +757,7 @@ const PatentDetailPage = () => {
 
   const [caseData,        setCaseData]        = useState(null);
   const [pageLoading,     setPageLoading]     = useState(true);
+  const [chartLoading,    setChartLoading]    = useState(false);
   const [pageError,       setPageError]       = useState(null);
   const [analysisLoading, setAnalysisLoading] = useState(false);
   const [analysisStatus,  setAnalysisStatus]  = useState('idle');
@@ -768,6 +769,8 @@ const PatentDetailPage = () => {
 
   // ── Ref for the background polling interval ──
   const pollIntervalRef = useRef(null);
+  // Ignore stale chart responses when caseId changes mid-flight
+  const chartLoadGenRef = useRef(0);
 
   const mappedPatentsForBell = patents.patents.map(p => {
     /*const lastViewed  = p.last_viewed  ? new Date(p.last_viewed)  : null;
@@ -1057,84 +1060,90 @@ console.log('🔢 standard patent (entry_id, no nested infringements[]):',
           console.log('📦 Loaded case data:', c);
           if (!c) {
             console.warn('⚠️ loadCase: getCaseById returned null');
-            return null; // ← stop here, don't proceed to chart calls
+            return null;
           }
-
-          // ── Generate description if missing or too short ──────────────────────
-          /*  const desc   = c.description || '';
-            const status = c.status      || '';
-            if (!desc || desc === status || desc.split(' ').length < 10) {
-              try {
-                const summaryData = await patentApi.generateDescription(caseId);
-                if (summaryData?.summary) c.description = summaryData.summary;
-              } catch (e) {
-                console.warn('generateDescription failed (non-blocking):', e.message);
-              }
-            }*/
-
-            // ── Fetch & store claims if not already present ───────────────────────
-           /* const hasClaims = Array.isArray(c?.claims) && c.claims.length > 0;
-            if (!hasClaims) {
-              try {
-                const claims = await patentApi.getClaims(caseId);
-                if (Array.isArray(claims) && claims.length > 0) {
-                  c.claims = claims;
-                  await patentApi.updateCase(caseId, { claims }).catch(() => {});
-                }
-              } catch (e) {
-                console.warn('getClaims failed (non-blocking):', e.message);
-              }
-            }
-*/
-            const hasInfringements = Array.isArray(c?.infringements) && c.infringements.length > 0;
-           // const hasClaims2 = Array.isArray(c?.claims) && c.claims.length > 0; 
-           const hasClaims2 = c?.claims && (
-            (Array.isArray(c.claims) && c.claims.length > 0) ||
-            (typeof c.claims === 'object' && Object.keys(c.claims).length > 0)
-          );
-
-
-          //const hasInfringements = Array.isArray(c?.infringements) && c.infringements.length > 0;
-          //const hasClaims = Array.isArray(c?.claims) && c.claims.length > 0;
-
-          console.log('🔍 hasInfringements:', hasInfringements, '; hasClaims2:', hasClaims2);
-
-          if (hasInfringements && hasClaims2) {
-            console.log('need chart', needsInfringementChartApi(c.infringements));
-            if (needsInfringementChartApi(c.infringements)) {
-              console.log('🟡 needsInfringementChartApi = TRUE → calling API');
-              try {
-                // Add a race with a timeout so it can't block forever 
-                //const chart = await patentApi.getInfringementChart(caseId, c.claims);
-                const chartPromise = patentApi.getInfringementChart(caseId);
-                const timeoutPromise = new Promise((_, reject) =>
-                  setTimeout(() => reject(new Error('Chart timeout')), 60000)
-                );
-                const chart = await Promise.race([chartPromise, timeoutPromise]);
-                console.log('📊 chart output:', JSON.stringify(chart, null, 2));
-                if (chart && Object.keys(chart).length > 0) c.claimsChart = chart;
-              } catch (e) { 
-                console.warn('Chart load skipped:', e.message);/* silent continue*/
-              console.error('📛 Full chart error:', e);
-              console.error('📛 Error name:', e.name);
-              console.error('📛 Error stack:', e.stack);
-              }
-                
-            } else {
-              console.log('🟢 needsInfringementChartApi = FALSE → using stored rows');
-              const chart = buildClaimsChartFromStoredRows(c.infringements, c.claims);
-              console.log('📊 chart output (from stored rows):', JSON.stringify(chart, null, 2));
-              if (Object.keys(chart).length > 0) c.claimsChart = chart;
-            }
-          }
-
+          // Claim matrix / infringement-chart is loaded separately so the page
+          // can paint without waiting on scoring + feature-matrix work.
           return c;
         }, [caseId]);
 
+  const loadClaimsChart = useCallback(async (c) => {
+    if (!c || !caseId) {
+      setChartLoading(false);
+      return;
+    }
+
+    const hasInfringements = Array.isArray(c?.infringements) && c.infringements.length > 0;
+    const hasClaims2 = c?.claims && (
+      (Array.isArray(c.claims) && c.claims.length > 0) ||
+      (typeof c.claims === 'object' && Object.keys(c.claims).length > 0)
+    );
+
+    console.log('🔍 hasInfringements:', hasInfringements, '; hasClaims2:', hasClaims2);
+
+    if (!hasInfringements || !hasClaims2) {
+      setChartLoading(false);
+      return;
+    }
+
+    const gen = ++chartLoadGenRef.current;
+
+    if (!needsInfringementChartApi(c.infringements)) {
+      console.log('🟢 needsInfringementChartApi = FALSE → using stored rows');
+      const chart = buildClaimsChartFromStoredRows(c.infringements, c.claims);
+      console.log('📊 chart output (from stored rows):', JSON.stringify(chart, null, 2));
+      if (gen !== chartLoadGenRef.current) return;
+      if (Object.keys(chart).length > 0) {
+        setCaseData(prev => (prev ? { ...prev, claimsChart: chart } : prev));
+      }
+      setChartLoading(false);
+      return;
+    }
+
+    console.log('🟡 needsInfringementChartApi = TRUE → calling API (non-blocking)');
+    setChartLoading(true);
+    try {
+      const chartPromise = patentApi.getInfringementChart(caseId);
+      const timeoutPromise = new Promise((_, reject) =>
+        setTimeout(() => reject(new Error('Chart timeout')), 60000)
+      );
+      const chart = await Promise.race([chartPromise, timeoutPromise]);
+      console.log('📊 chart output:', JSON.stringify(chart, null, 2));
+      if (gen !== chartLoadGenRef.current) return;
+
+      // Re-fetch so ClaimsMatrix picks up nested scores persisted by the chart API
+      let refreshed = null;
+      try {
+        refreshed = await patentApi.getCaseById(caseId);
+      } catch (refreshErr) {
+        console.warn('Chart post-refresh skipped:', refreshErr?.message);
+      }
+      if (gen !== chartLoadGenRef.current) return;
+
+      setCaseData(prev => {
+        if (!prev) return prev;
+        const base = refreshed || prev;
+        return {
+          ...base,
+          claimsChart:
+            chart && Object.keys(chart).length > 0
+              ? chart
+              : (prev.claimsChart || {}),
+        };
+      });
+    } catch (e) {
+      console.warn('Chart load skipped:', e.message);
+      console.error('📛 Full chart error:', e);
+    } finally {
+      if (gen === chartLoadGenRef.current) setChartLoading(false);
+    }
+  }, [caseId]);
+
   const fetchCaseDetails = useCallback(async () => {
-    if (!caseId) { setPageLoading(false); return; }
+    if (!caseId) { setPageLoading(false); setChartLoading(false); return; }
     try {
       setPageLoading(true);
+      setChartLoading(false);
 
       //  Timeout the entire load if it takes more than 15s, to avoid hanging the UI indefinitely
       //const c = await loadCase();
@@ -1155,6 +1164,17 @@ console.log('🔢 standard patent (entry_id, no nested infringements[]):',
 
     
       setCaseData(c);
+      // Eager spinner when the chart API will run (avoids a one-frame empty matrix flash)
+      const hasInfringements = Array.isArray(c?.infringements) && c.infringements.length > 0;
+      const hasClaims2 = c?.claims && (
+        (Array.isArray(c.claims) && c.claims.length > 0) ||
+        (typeof c.claims === 'object' && Object.keys(c.claims).length > 0)
+      );
+      if (hasInfringements && hasClaims2 && needsInfringementChartApi(c.infringements)) {
+        setChartLoading(true);
+      }
+      // Kick off claim matrix work without blocking page paint
+      void loadClaimsChart(c);
 
       console.log('🔍 last_viewed from DB:', c?.last_viewed);  // ← add this
         console.log('🔍 last_updated from DB:', c?.last_updated);
@@ -1193,24 +1213,26 @@ console.log('🔢 standard patent (entry_id, no nested infringements[]):',
     } finally {
       setPageLoading(false);
     }
-  }, [caseId, loadCase]);
+  }, [caseId, loadCase, loadClaimsChart]);
 
   const pollCaseDetails = useCallback(async () => {
     if (!caseId) return;
     try {
       const c = await loadCase();
       console.log('🔄 Poll — infringementAnalysisStatus:', c?.infringement_analysis_status);
-      setCaseData(c);
+      // Preserve in-memory claimsChart until a dedicated chart refresh replaces it
+      setCaseData(prev => (c ? { ...c, claimsChart: prev?.claimsChart || c.claimsChart || {} } : prev));
 
       if (isAnalysisTerminal(c?.infringement_analysis_status)) {
         console.log('✅ Poll: analysis reached terminal state — stopping interval');
         clearInterval(pollIntervalRef.current);
         pollIntervalRef.current = null;
+        void loadClaimsChart(c);
       }
     } catch (err) {
       console.warn('Poll error (non-fatal):', err?.message);
     }
-  }, [caseId, loadCase]);
+  }, [caseId, loadCase, loadClaimsChart]);
 
 
 useEffect(() => {
@@ -2229,15 +2251,44 @@ useEffect(() => {
           )*/}
 
           
-          {/* ── Claims Coverage Matrix ──        
-          {displayClaims.length > 0 && potentialMatches.length > 0 && (
-            <ClaimsMatrix
-              displayClaims={displayClaims}
-              potentialMatches={potentialMatches}
-            />
+          {/* ── Claims Coverage Matrix ──
+              Chart scoring runs after page paint; show a section spinner meanwhile. */}
+          {displayClaims.length > 0 && potentialMatches.length > 0 && chartLoading && (
+            <div style={{ marginBottom: 20, width: '100%', maxWidth: '100%', minWidth: 0, boxSizing: 'border-box' }}>
+              <div className="sec-hd" style={{ marginBottom: 12, minWidth: 0, maxWidth: '100%', flexWrap: 'wrap' }}>
+                <div className="sec-hd-left" style={{ minWidth: 0 }}>
+                  <div className="sec-ico">
+                    <FileText size={16} color="var(--accent)" strokeWidth={1.5} />
+                  </div>
+                  <div style={{ minWidth: 0 }}>
+                    <div className="sec-eye"><div className="live-dot" />Coverage</div>
+                    <div className="sec-title">Claims Coverage Matrix</div>
+                  </div>
+                </div>
+              </div>
+              <div style={{ textAlign: 'center', padding: '40px 24px' }}>
+                <div style={{
+                  width: 36, height: 36,
+                  border: '3px solid var(--rule2)',
+                  borderTop: '3px solid var(--accent)',
+                  borderRadius: '50%',
+                  animation: 'spin 1s linear infinite',
+                  margin: '0 auto 12px',
+                }} />
+                <p style={{ fontSize: 14, color: 'var(--ink3)', margin: '0 0 4px' }}>
+                  Building claim matrix…
+                </p>
+                <p style={{
+                  fontFamily: "'Inconsolata', monospace",
+                  fontSize: 11, color: 'var(--ink3)', margin: 0,
+                  textTransform: 'uppercase', letterSpacing: '0.08em',
+                }}>
+                  Scoring claim overlap
+                </p>
+              </div>
+            </div>
           )}
-              */} 
-          {displayClaims.length > 0 && potentialMatches.length > 0 && (
+          {displayClaims.length > 0 && potentialMatches.length > 0 && !chartLoading && (
           <ClaimsMatrix
             displayClaims={displayClaims}
             potentialMatches={potentialMatches}
