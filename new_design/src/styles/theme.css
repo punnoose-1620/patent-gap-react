@@ -1,0 +1,112 @@
+/* Design tokens. Change a colour, font or shadow here and it changes everywhere.
+   Each token is also a Tailwind class: --color-navy gives bg-navy, text-navy, border-navy. */
+@theme {
+  --font-sans: 'Public Sans', system-ui, sans-serif;
+  --font-serif: 'Cormorant Garamond', Georgia, serif;
+
+  --text-xs: 13px;
+  --text-xs--line-height: 1.5;
+  --text-sm: 15px;
+  --text-sm--line-height: 1.6;
+  --text-lg: 18px;
+  --text-lg--line-height: 1.35;
+  --text-xl: 23px;
+  --text-xl--line-height: 1.3;
+
+  /* App pages: dashboard, patent detail, profile, pop-ups */
+  --color-ink: #0f1f3a;
+  --color-body: #33425b;
+  --color-soft: #4b5a72;
+  --color-navy: #16305c;
+  --color-navy-hover: #214379;
+  --color-page: #e8edf5;
+  --color-tint: #f3f6fb;
+  --color-press: #e3eaf4;
+  --color-press-hover: #d3ddec;
+  --color-line: #dee5ef;
+  --color-edge: #b4c0d2;
+  --color-gold: #a87a25;
+  --color-gold-tint: #f8f0dc;
+  --color-gold-line: #c9a55c;
+  --color-gold-icon: #e2be76;
+  --color-match: #efddb4;
+  --color-warn: #7d5512;
+  --color-ok: #1f5e46;
+  --color-ok-tint: #e9f2ee;
+  --color-danger: #8c2b35;
+  --color-danger-tint: #fbeff0;
+
+  /* Public pages: landing, sign in, register, contact, demo */
+  --color-midnight: #0c1a30;
+  --color-midnight-grid: #16294a;
+  --color-midnight-line: #23375a;
+  --color-midnight-rule: #3a5280;
+  --color-midnight-text: #c6cfdd;
+  --color-paper: #f4f6f9;
+  --color-cloud: #eef1f5;
+  --color-cloud-dark: #dde3eb;
+  --color-frame: #cbd3de;
+  --color-field: #8c9ab2;
+  --color-slate: #465268;
+  --color-brass: #d2a249;
+  --color-brass-hover: #e0b463;
+  --color-brass-light: #e7b864;
+  --color-bronze: #b8862f;
+  --color-bronze-dark: #8a6420;
+  --color-bronze-deep: #6e4f14;
+  --color-cream: #fbf6ec;
+  --color-cream-dark: #f6e7c8;
+  --color-crimson: #9b2c2c;
+  --color-crimson-tint: #fbefee;
+  --color-crimson-line: #d9a5a1;
+
+  --radius-panel: 20px;
+  --radius-sheet: 24px;
+  --shadow-sheet: 0 1px 2px rgb(15 31 58 / 0.05), 0 20px 50px -28px rgb(15 31 58 / 0.28);
+  --shadow-pop: 0 2px 6px rgb(15 31 58 / 0.06), 0 18px 44px -16px rgb(15 31 58 / 0.32);
+  --shadow-modal: 0 40px 90px -30px rgb(15 31 58 / 0.55);
+
+  --animate-pulse-dot: pulse-dot 1.4s ease-in-out infinite;
+  --animate-fade-up: fade-up 0.5s ease-out backwards;
+  --animate-fade-scale: fade-scale 0.4s cubic-bezier(0.22, 1, 0.36, 1) both;
+  @keyframes sim-run { from { transform: translateX(-100%); } to { transform: translateX(265%); } }
+  @keyframes pulse-dot {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.45; transform: scale(0.75); }
+  }
+  @keyframes fade-up {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes fade-scale {
+    from { opacity: 0; transform: scale(0.7); }
+    to { opacity: 1; transform: none; }
+  }
+}
+
+@layer base {
+  html {
+    @apply scroll-smooth;
+  }
+  body {
+    @apply m-0 bg-white font-sans text-ink antialiased;
+  }
+  button:not(:disabled),
+  select {
+    @apply cursor-pointer;
+  }
+  h1, h2, h3 {
+    @apply text-balance;
+  }
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-gold;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      @apply scroll-auto;
+    }
+    .sim-run {
+      @apply animate-none;
+    }
+  }
+}

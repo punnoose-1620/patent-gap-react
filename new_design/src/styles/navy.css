@@ -1,0 +1,644 @@
+/* Navy rail design (Modern 2): dark menu, serif titles, white boxes,
+   coloured left edge by similarity. Design only: loaded after the other
+   style files so these rules win. */
+@layer components {
+
+  /* ── Page and shell ── */
+  .dash-shell {
+    background: #f3f5f9;
+  }
+  .dash-main {
+    background: #f3f5f9;
+    box-shadow: none;
+  }
+
+  /* ── Dark menu ── */
+  .sidebar {
+    background: var(--color-midnight);
+    color: #b9c4d6;
+  }
+  .sb-brand,
+  .sb-brand:hover {
+    color: #f4f6f9;
+  }
+  .sb-label,
+  .sb-case .sb-label {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    color: #7d8ba4;
+  }
+  .sb-link {
+    color: #b9c4d6;
+  }
+  .sb-link:hover {
+    background: rgb(255 255 255 / .06);
+    color: #fff;
+  }
+  .sb-link.active {
+    background: rgb(255 255 255 / .09);
+    color: #fff;
+    box-shadow: inset 3px 0 0 var(--color-gold-line);
+  }
+  .sb-link.active .sb-icon {
+    color: var(--color-gold-icon);
+  }
+  .sb-count {
+    color: #8e9bb2;
+  }
+  .sb-case {
+    background: rgb(255 255 255 / .05);
+  }
+  .sb-label-row .sb-label {
+    color: #7d8ba4;
+  }
+  .sb-folder-add,
+  .sb-folder-more {
+    color: #8e9bb2;
+  }
+  .sb-folder-add:hover,
+  .sb-folder-more:hover {
+    background: rgb(255 255 255 / .08);
+    color: #fff;
+  }
+  .sb-folder-empty {
+    color: #8e9bb2;
+  }
+  .sb-folder-create input,
+  .sb-folder-rename-input {
+    background: #fff;
+    color: var(--color-ink);
+  }
+  .sb-folder-btn.ghost {
+    color: #c6cfdd;
+  }
+  .sb-folder-btn.ghost:hover {
+    background: rgb(255 255 255 / .08);
+    color: #fff;
+  }
+  .sb-uname {
+    color: #f4f6f9;
+  }
+  .sb-urole {
+    color: #8e9bb2;
+  }
+  .sb-avatar {
+    background: #1b3157;
+  }
+  .sb-footer a,
+  .sb-footer button {
+    color: inherit;
+  }
+
+  /* ── Top bar on the light page ── */
+  .tn-search {
+    background: #fff;
+    box-shadow: inset 0 0 0 1px var(--color-line);
+  }
+  .tn-btn:hover,
+  .tn-icon:hover {
+    background: #fff;
+  }
+  .tn-hamburger {
+    background: #fff;
+    box-shadow: inset 0 0 0 1px var(--color-line);
+  }
+
+  /* ── Buttons ── */
+  .btn-export {
+    background: #fff;
+    box-shadow: inset 0 0 0 1px var(--color-edge);
+    color: var(--color-ink);
+  }
+  .btn-export:hover {
+    background: var(--color-tint);
+  }
+
+  /* ── Page header: no banner, serif title on the page ── */
+  .dash-hero {
+    padding: 0;
+    border-radius: 0;
+    background: transparent;
+    color: var(--color-ink);
+  }
+  .dash-hero .page-eyebrow,
+  .page-eyebrow {
+    display: block;
+    margin-bottom: 6px;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    color: var(--color-gold);
+  }
+  .dash-hero .page-title {
+    color: var(--color-navy);
+  }
+  .dash-hero .btn-export {
+    background: #fff;
+    color: var(--color-ink);
+    box-shadow: inset 0 0 0 1px var(--color-edge);
+  }
+  .dash-hero .btn-export:hover {
+    background: var(--color-tint);
+  }
+  .dash-hero .btn-new {
+    background: var(--color-gold-icon);
+    color: #2a1e05;
+  }
+  .dash-hero .btn-new:hover {
+    background: #edd09a;
+  }
+  .dash-hero .btn-filter-reset {
+    background: var(--color-gold-tint);
+    color: var(--color-bronze-deep);
+  }
+  .dash-hero .btn-filter-reset:hover {
+    background: #f1e2bf;
+  }
+
+  /* ── Totals: one white strip with dividers ── */
+  .stats-grid {
+    gap: 0;
+    margin: 20px 0 0;
+    padding: 18px 0;
+    border: 1px solid var(--color-line);
+    border-radius: 14px;
+    background: #fff;
+  }
+  .stat-card {
+    padding: 6px 24px 8px;
+    border-radius: 0;
+  }
+  .stat-card + .stat-card {
+    box-shadow: inset 1px 0 0 var(--color-line);
+  }
+  .stat-card--clickable:hover {
+    background: var(--color-tint);
+  }
+  .stat-card--active,
+  .stat-card--active:hover {
+    background: var(--color-tint);
+  }
+  .stat-card .stat-lbl {
+    color: var(--color-soft);
+    font-size: 13px;
+  }
+  .stat-card .stat-num {
+    font-family: var(--font-serif);
+    font-size: 44px;
+    line-height: 1.05;
+    color: var(--color-navy);
+  }
+  .stat-card .stat-note {
+    color: var(--color-soft);
+  }
+  .stat-bar {
+    height: 4px;
+    background: var(--color-press);
+  }
+  .stat-fill {
+    background: var(--color-navy);
+  }
+  .stat-fill.blue {
+    background: #5b7197;
+  }
+  .stat-fill.yellow {
+    background: var(--color-gold);
+  }
+  .stat-fill.green {
+    background: var(--color-ok);
+  }
+  .stat-active-dot {
+    background: var(--color-gold);
+  }
+
+  /* ── Section header and folder tabs ── */
+  .sec-hd--list .sec-title {
+    font-size: 32px;
+  }
+  .folder-tabs,
+  .pill-tabs {
+    gap: 8px;
+  }
+  .folder-tab {
+    background: #fff;
+    box-shadow: inset 0 0 0 1px var(--color-line);
+    color: var(--color-ink);
+    font-weight: 600;
+  }
+  .folder-tab:hover {
+    background: var(--color-tint);
+    color: var(--color-ink);
+  }
+  .folder-tab.active,
+  .folder-tab.active:hover {
+    background: var(--color-navy);
+    box-shadow: none;
+    color: #fff;
+  }
+  .folder-tab .folder-tab-count {
+    opacity: .7;
+  }
+
+  /* ── Patent rows: Review button stands out when there is a finding ── */
+  .edge-card.edge-high .row-review,
+  .edge-card.edge-medium .row-review,
+  .edge-card.edge-low .row-review {
+    background: var(--color-navy);
+    color: #fff;
+  }
+  .edge-card.edge-high .row-review:hover,
+  .edge-card.edge-medium .row-review:hover,
+  .edge-card.edge-low .row-review:hover {
+    background: var(--color-navy-hover);
+  }
+  .row-num {
+    letter-spacing: .03em;
+  }
+  .list-cols-patent .row-name {
+    font-family: var(--font-serif);
+    font-size: 19px;
+    font-weight: 600;
+    line-height: 1.28;
+    color: var(--color-ink);
+  }
+  .list-head {
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: #8292ad;
+  }
+
+  /* Analysis running: navy edge, soft pulse and a moving bar */
+  .edge-card.edge-run {
+    background: linear-gradient(90deg, #f6f8fc, #fff 40%);
+  }
+  .edge-card.edge-run .sim-state-label {
+    color: var(--color-navy);
+  }
+
+  /* ── Patent detail page header ── */
+  .pd-hero {
+    padding: 0;
+  }
+  .pd-hero .page-sub {
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: .06em;
+    color: var(--color-gold);
+  }
+  .pd-hero .page-title {
+    color: var(--color-navy);
+  }
+  .pd-hero .pd-facts {
+    gap: 0;
+    margin-top: 20px;
+    padding: 18px 0;
+    border: 1px solid var(--color-line);
+    border-radius: 14px;
+    background: #fff;
+  }
+  .pd-hero .pd-facts > div {
+    padding: 4px 24px;
+  }
+  .pd-hero .pd-facts > div + div {
+    box-shadow: inset 1px 0 0 var(--color-line);
+  }
+  .pd-hero .pd-facts dt {
+    color: var(--color-soft);
+  }
+  .pd-hero .pd-facts dd {
+    color: var(--color-navy);
+  }
+  .pd-hero .pd-facts span {
+    color: var(--color-soft);
+  }
+  .pd-tabs {
+    background: rgb(243 245 249 / .94);
+  }
+  .pd-tabs .pill-tab {
+    background: #fff;
+    box-shadow: inset 0 0 0 1px var(--color-line);
+    color: var(--color-ink);
+  }
+  .pd-tabs .pill-tab:hover {
+    background: var(--color-tint);
+  }
+  .pd-tabs .pill-tab.active,
+  .pd-tabs .pill-tab.active:hover {
+    background: var(--color-navy);
+    box-shadow: none;
+    color: #fff;
+  }
+  /* Claims, Potential matches, Claim matrix and Documents sit in one white box */
+  .pd-pane {
+    padding: 24px 28px 28px;
+    border: 1px solid var(--color-line);
+    border-radius: 16px;
+    background: #fff;
+  }
+  .pd-panel {
+    border-radius: 16px;
+  }
+  .pd-panel .sec-title {
+    font-family: var(--font-serif);
+    font-size: 24px;
+    font-weight: 600;
+  }
+
+  /* Running analysis in the detail header */
+  .pd-running {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 42px;
+    padding: 0 18px;
+    border-radius: 999px;
+    background: #fff;
+    box-shadow: inset 0 0 0 1px var(--color-edge);
+    color: var(--color-navy);
+    font-size: 14px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  /* ── Loader used for running analyses ── */
+  .pf-spin {
+    flex: none;
+    display: inline-block;
+    width: 15px;
+    height: 15px;
+    border: 2px solid rgb(22 48 92 / .18);
+    border-top-color: var(--color-navy);
+    border-radius: 50%;
+    animation: var(--animate-spin);
+  }
+  .btn-new .pf-spin {
+    border-color: rgb(255 255 255 / .35);
+    border-top-color: #fff;
+  }
+  .pf-spin--lg {
+    width: 26px;
+    height: 26px;
+    border-width: 3px;
+  }
+
+  /* ── Portfolio analysis ── */
+  .pf-run {
+    position: relative;
+  }
+  .pf-btn {
+    min-height: 40px;
+  }
+  .pf-confirm {
+    position: absolute;
+    top: calc(100% + 8px);
+    right: 0;
+    z-index: 60;
+    width: min(360px, 86vw);
+    padding: 18px 18px 16px;
+    border: 1px solid var(--color-line);
+    border-radius: 14px;
+    background: #fff;
+    box-shadow: inset 4px 0 0 var(--color-gold), 0 16px 40px rgb(15 31 58 / .16);
+    text-align: left;
+  }
+  .pf-confirm-title {
+    font-family: var(--font-serif);
+    font-size: 20px;
+    font-weight: 600;
+    line-height: 1.25;
+    color: var(--color-navy);
+    overflow-wrap: anywhere;
+  }
+  .pf-confirm-text {
+    margin: 8px 0 14px;
+    font-size: 13px;
+    line-height: 1.55;
+    color: var(--color-soft);
+  }
+  .pf-confirm-acts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .pf-box {
+    margin: 0 0 18px;
+    padding: 16px 18px 14px 22px;
+    border: 1px solid var(--color-line);
+    border-radius: 14px;
+    background: #fff;
+    box-shadow: inset 4px 0 0 var(--color-navy);
+  }
+  .pf-box--done {
+    box-shadow: inset 4px 0 0 var(--color-ok);
+  }
+  .pf-box--done.has-errors {
+    box-shadow: inset 4px 0 0 var(--color-gold);
+  }
+  .pf-box-top {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+  }
+  .pf-box-top > .min-w-0 {
+    flex: 1;
+  }
+  .pf-box-title {
+    font-weight: 600;
+    color: var(--color-ink);
+    overflow-wrap: anywhere;
+  }
+  .pf-box-sub,
+  .pf-box-note {
+    font-size: 13px;
+    color: var(--color-soft);
+    overflow-wrap: anywhere;
+  }
+  .pf-box-note {
+    margin-top: 6px;
+  }
+  .pf-track {
+    position: relative;
+    height: 6px;
+    margin-top: 12px;
+    border-radius: 999px;
+    background: var(--color-press);
+    overflow: hidden;
+  }
+  .pf-fill {
+    height: 100%;
+    border-radius: 999px;
+    background: var(--color-navy);
+    transition: width .5s ease;
+  }
+  .pf-done-ico {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: var(--color-ok-tint);
+    color: var(--color-ok);
+  }
+  .has-errors .pf-done-ico {
+    background: var(--color-gold-tint);
+    color: var(--color-warn);
+  }
+
+  .pf-more {
+    margin-top: 8px;
+    font-size: 13px;
+  }
+  .pf-list {
+    margin: 8px 0 0;
+    padding: 0;
+    list-style: none;
+    max-height: 220px;
+    overflow-y: auto;
+    font-size: 13px;
+  }
+  .pf-list li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px 8px;
+    padding: 6px 0;
+    border-top: 1px solid var(--color-line);
+    overflow-wrap: anywhere;
+  }
+  .pf-tag {
+    flex: none;
+    padding: 1px 8px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+    background: var(--color-gold-tint);
+    color: var(--color-warn);
+  }
+  .pf-tag.error {
+    background: var(--color-danger-tint);
+    color: var(--color-danger);
+  }
+
+  /* ── Infringement popup ── */
+  ._im_panel {
+    border-top: 4px solid var(--edge, var(--color-navy));
+    background: #f3f5f9;
+  }
+  ._im_hd,
+  ._im_ft {
+    background: #fff;
+  }
+  ._im_icard {
+    border: 1px solid var(--color-line);
+    background: #fff;
+  }
+  ._im_claims {
+    background: #fff;
+    box-shadow: inset 4px 0 0 var(--edge, var(--color-navy));
+  }
+  ._im_claims_hd {
+    padding-left: 22px;
+  }
+  ._im_claims_bd {
+    padding-left: 22px;
+  }
+  ._im_tbl {
+    border: 1px solid var(--color-line);
+    border-radius: 14px;
+    border-collapse: separate;
+    border-spacing: 0;
+    overflow: hidden;
+    background: #fff;
+  }
+
+  /* ── Profile ── */
+  .prof-aside,
+  .prof-panel {
+    border: 1px solid var(--color-line);
+    background: #fff;
+  }
+  .prof-nav-item.active {
+    background: var(--color-tint);
+    box-shadow: inset 3px 0 0 var(--color-gold-line);
+  }
+  .prof-panel-title {
+    font-family: var(--font-serif);
+    font-size: 24px;
+    font-weight: 600;
+  }
+
+  /* ── Small screens ── */
+  @media (width < 1180px) {
+    .stat-card .stat-num {
+      font-size: 36px;
+    }
+  }
+  @media (width < 980px) {
+    .sidebar {
+      background: var(--color-midnight);
+    }
+  }
+  @media (width < 1280px) {
+    /* facts show two per row: put the divider only on the right one */
+    .pd-hero .pd-facts {
+      row-gap: 14px;
+    }
+    .pd-hero .pd-facts > div + div {
+      box-shadow: none;
+    }
+    .pd-hero .pd-facts > div:nth-child(even) {
+      box-shadow: inset 1px 0 0 var(--color-line);
+    }
+  }
+  @media (width < 680px) {
+    .pd-pane {
+      padding: 18px 16px 20px;
+    }
+  }
+  @media (width < 680px) {
+    .stats-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      row-gap: 14px;
+      padding: 14px 0;
+    }
+    .stat-card {
+      padding: 4px 16px 6px;
+    }
+    .stat-card + .stat-card {
+      box-shadow: none;
+    }
+    .stat-card:nth-child(even) {
+      box-shadow: inset 1px 0 0 var(--color-line);
+    }
+    .stat-card .stat-num {
+      font-size: 32px;
+    }
+    .pd-hero .pd-facts {
+      padding: 14px 0;
+    }
+    .pd-hero .pd-facts > div {
+      padding: 2px 16px;
+    }
+    .list-cols-patent .row-name {
+      font-size: 17px;
+    }
+    .sec-hd--list .sec-title {
+      font-size: 27px;
+    }
+    /* on phones the confirm box opens at the bottom of the screen */
+    .pf-confirm {
+      position: fixed;
+      top: auto;
+      left: 12px;
+      right: 12px;
+      bottom: 12px;
+      width: auto;
+    }
+  }
+}
