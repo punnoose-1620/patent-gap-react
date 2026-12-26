@@ -2,6 +2,8 @@ import { useState, useEffect, useRef } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import Navbar from '../../components/layout/Navbar'
 import Footer from '../../components/layout/Footer'
+import PageHero from '../../components/layout/PageHero'
+import InfoList from '../../components/layout/InfoList'
 import { useAuth } from '../../hooks/useAuth'
 import { useStore } from '../../hooks/useStore'
 import { Eye, EyeOff, Upload, User, X } from 'lucide-react'
@@ -46,11 +48,11 @@ const passwordStrength = pwd => {
   if (/[0-9]/.test(pwd))         score++
   if (/[^A-Za-z0-9]/.test(pwd)) score++
   const map = [
-    { label: 'Very weak', color: '#dc2626' },
+    { label: 'Very weak', color: 'var(--color-danger)' },
     { label: 'Weak',      color: '#f97316' },
     { label: 'Fair',      color: '#eab308' },
     { label: 'Good',      color: '#84cc16' },
-    { label: 'Strong',    color: 'var(--accent)' },
+    { label: 'Strong',    color: 'var(--color-navy)' },
   ]
   return { score, ...map[Math.min(score, 4)] }
 }
@@ -215,11 +217,7 @@ export default function RegisterPage() {
   const steps = ['Identity', 'Security', 'Address']
 
   const optionalBadge = (
-    <span style={{
-      fontFamily: "'Inconsolata', monospace", fontSize: 10,
-      color: 'var(--ink3)', marginLeft: 6, letterSpacing: '0.06em',
-      textTransform: 'uppercase',
-    }}>optional</span>
+    <span className="text-xs text-slate ml-1.5">optional</span>
   )
 
   // ── Render ────────────────────────────────────────────────────────────────
@@ -228,106 +226,44 @@ export default function RegisterPage() {
       <Navbar />
       <div className="page-layout">
 
-        {/* ── Page Hero ─────────────────────────────────────────────────── */}
-        <div className="page-hero">
-          <div className="page-hero-inner">
-            <div className="eyebrow">Create Your Account</div>
-            <h1 style={{
-              fontFamily: "'Libre Baskerville', serif",
-              fontSize: 'clamp(22px, 5vw, 50px)',
-              fontWeight: 400, color: 'var(--deep)',
-              lineHeight: 1.1, letterSpacing: '-0.025em', marginBottom: 20,
-            }}>
-              Join{' '}
-              <em style={{ fontStyle: 'italic', color: 'var(--accent)' }}>Patent Gap AI</em>
-            </h1>
-            <p style={{
-              fontSize: 'clamp(15px, 1.5vw, 17px)', fontWeight: 300,
-              color: 'var(--ink2)', lineHeight: 1.8, maxWidth: 520,
-            }}>
-              Set up your account and start monitoring your patent portfolio for infringement signals in minutes.
-            </p>
-            <div style={{ marginTop: 28, display: 'flex', gap: 20, flexWrap: 'wrap' }}>
-              {['Claim-level analysis', 'Continuous monitoring', 'Attorney-reviewed findings'].map((item, i) => (
-                <div key={i} style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                  <div style={{ width: 6, height: 6, borderRadius: '50%', background: 'var(--accent)', flexShrink: 0 }} />
-                  <span style={{
-                    fontFamily: "'Inconsolata', monospace", fontSize: 12,
-                    textTransform: 'uppercase', letterSpacing: '0.10em', color: 'var(--ink2)',
-                  }}>{item}</span>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
+        <PageHero
+          title="Join Patent Gap AI"
+          text="Set up your account and start monitoring your patent portfolio for infringement signals in minutes."
+          points={['Claim-level analysis', 'Continuous monitoring', 'Attorney-reviewed findings']}
+          video="/media/clip-library.mp4"
+          poster="/media/library.jpg"
+        />
 
         {/* ── Form Section ──────────────────────────────────────────────── */}
         <div className="page-form-section">
-          <div className="page-form-wrap">
+          <div>
             <div className="form-grid">
 
               {/* ── Registration Card ──────────────────────────────────── */}
               <div className="form-card">
 
                 {/* Step indicator */}
-                <div style={{ display: 'flex', alignItems: 'center', marginBottom: 28 }}>
+                <div className="reg-steps">
                   {steps.map((label, i) => {
                     const idx    = i + 1
                     const done   = idx < step
                     const active = idx === step
                     return (
-                      <div key={i} style={{
-                        display: 'flex', alignItems: 'center',
-                        flex: i < steps.length - 1 ? 1 : 'none',
-                      }}>
-                        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4 }}>
-                          <div style={{
-                            width: 28, height: 28, borderRadius: '50%',
-                            background: done ? 'var(--accent)' : active ? 'var(--deep)' : 'transparent',
-                            border: `2px solid ${done ? 'var(--accent)' : active ? 'var(--deep)' : 'var(--rule)'}`,
-                            display: 'flex', alignItems: 'center', justifyContent: 'center',
-                            transition: 'all 0.2s',
-                          }}>
-                            {done ? (
-                              <svg width="12" height="12" viewBox="0 0 24 24" fill="none"
-                                stroke="white" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                                <polyline points="20 6 9 17 4 12" />
-                              </svg>
-                            ) : (
-                              <span style={{
-                                fontFamily: "'Inconsolata', monospace", fontSize: 11, fontWeight: 700,
-                                color: active ? 'white' : 'var(--ink3)',
-                              }}>{idx}</span>
-                            )}
-                          </div>
-                          <span style={{
-                            fontFamily: "'Inconsolata', monospace", fontSize: 10,
-                            textTransform: 'uppercase', letterSpacing: '0.08em',
-                            color: active ? 'var(--deep)' : done ? 'var(--accent)' : 'var(--ink3)',
-                          }}>{label}</span>
-                        </div>
-                        {i < steps.length - 1 && (
-                          <div style={{
-                            flex: 1, height: 2, margin: '0 8px', marginBottom: 20,
-                            background: done ? 'var(--accent)' : 'var(--rule)',
-                            transition: 'background 0.3s',
-                          }} />
-                        )}
+                      <div key={i} className={`reg-step${done || active ? ' on' : ''}`} aria-current={active ? 'step' : undefined}>
+                        <b>{idx}</b>
+                        {label}
                       </div>
                     )
                   })}
                 </div>
 
                 {/* Step heading */}
-                <h3 style={{
-                  fontFamily: "'Libre Baskerville', serif",
-                  fontSize: 20, color: 'var(--deep)', marginBottom: 6, fontWeight: 700,
-                }}>
+                <h2 className="form-title">
                   {step === 1 && 'Your Identity'}
                   {step === 2 && 'Secure Your Account'}
                   {step === 3 && 'Your Address'}
-                </h3>
-                <p style={{ fontSize: 13.5, color: 'var(--ink3)', marginBottom: 28 }}>
+                </h2>
+                <p className="form-note">
                   {step === 1 && 'Name, role, contact details, and a profile photo.'}
                   {step === 2 && 'Choose a strong password to protect your account.'}
                   {step === 3 && 'Your address (optional) and terms of service.'}
@@ -335,22 +271,15 @@ export default function RegisterPage() {
 
                 {/* Error banner */}
                 {error && (
-                  <div style={{
-                    background: 'rgba(185,28,28,0.06)',
-                    border: '1px solid rgba(185,28,28,0.18)',
-                    borderLeft: '3px solid var(--red)',
-                    borderRadius: '0 6px 6px 0',
-                    padding: '12px 14px', marginBottom: 22,
-                    display: 'flex', alignItems: 'flex-start', gap: 10,
-                  }}>
+                  <div className="form-error" role="alert">
                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none"
-                      stroke="var(--red)" strokeWidth="2" strokeLinecap="round"
-                      strokeLinejoin="round" style={{ flexShrink: 0, marginTop: 1 }}>
+                      stroke="currentColor" strokeWidth="2" strokeLinecap="round"
+                      strokeLinejoin="round" className="mt-1 shrink-0">
                       <circle cx="12" cy="12" r="10" />
                       <line x1="12" y1="8" x2="12" y2="12" />
                       <line x1="12" y1="16" x2="12.01" y2="16" />
                     </svg>
-                    <span style={{ fontSize: 13.5, color: 'var(--red)', lineHeight: 1.5 }}>{error}</span>
+                    <span>{error}</span>
                   </div>
                 )}
 
@@ -362,75 +291,51 @@ export default function RegisterPage() {
                       {/* Profile picture */}
                       <div className="form-group">
                         <label className="form-label">Profile Picture {optionalBadge}</label>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
+                        <div className="flex items-center gap-4">
                           <div
                             onClick={() => photoRef.current?.click()}
-                            style={{
-                              width: 72, height: 72, borderRadius: '50%',
-                              border: '2px dashed var(--rule)', background: 'var(--surf)',
-                              display: 'flex', alignItems: 'center', justifyContent: 'center',
-                              cursor: 'pointer', overflow: 'hidden', flexShrink: 0,
-                              transition: 'border-color 0.2s',
-                            }}
-                            onMouseEnter={e => e.currentTarget.style.borderColor = 'var(--accent)'}
-                            onMouseLeave={e => e.currentTarget.style.borderColor = 'var(--rule)'}
+                            className="size-18 rounded-full border-[1.5px] border-dashed border-field bg-paper flex items-center justify-center cursor-pointer overflow-hidden shrink-0 transition-colors hover:border-midnight"
                           >
                             {photoPreview
                               ? <img src={photoPreview} alt="Preview"
-                                  style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
-                              : <User size={28} color="var(--ink3)" />
+                                  className="w-full h-full object-cover" />
+                              : <User size={28} color="var(--color-slate)" />
                             }
                           </div>
-                          <div style={{ flex: 1 }}>
-                            <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                          <div className="flex-1">
+                            <div className="flex gap-2 flex-wrap">
                               <button type="button" onClick={() => photoRef.current?.click()}
-                                style={{
-                                  display: 'inline-flex', alignItems: 'center', gap: 6,
-                                  padding: '7px 14px', fontSize: 12, borderRadius: 6,
-                                  border: '1px solid var(--rule)', background: 'var(--surf)',
-                                  color: 'var(--deep)', cursor: 'pointer',
-                                  fontFamily: "'Inconsolata', monospace",
-                                  textTransform: 'uppercase', letterSpacing: '0.07em',
-                                }}>
+                                className="inline-flex h-11 items-center gap-2 rounded-xs border border-field bg-white px-4.5 text-sm font-semibold hover:border-midnight">
                                 <Upload size={12} />
                                 {photoPreview ? 'Change' : 'Upload'}
                               </button>
                               {photoPreview && (
                                 <button type="button" onClick={removePhoto}
-                                  style={{
-                                    display: 'inline-flex', alignItems: 'center', gap: 5,
-                                    padding: '7px 12px', fontSize: 12, borderRadius: 6,
-                                    border: '1px solid rgba(185,28,28,0.2)',
-                                    background: 'rgba(185,28,28,0.05)',
-                                    color: 'var(--red)', cursor: 'pointer',
-                                    fontFamily: "'Inconsolata', monospace",
-                                    textTransform: 'uppercase', letterSpacing: '0.07em',
-                                  }}>
+                                  className="inline-flex h-11 items-center gap-1.5 px-2.5 text-[14px] font-semibold underline underline-offset-4">
                                   <X size={12} /> Remove
                                 </button>
                               )}
                             </div>
-                            <p style={{ fontSize: 11.5, color: 'var(--ink3)', marginTop: 6, lineHeight: 1.5 }}>
+                            <p className="text-xs text-slate mt-1.5 leading-[1.5]">
                               JPG or PNG, max 5 MB.
                             </p>
                           </div>
                         </div>
                         <input ref={photoRef} type="file"
                           accept="image/jpeg,image/png,image/webp"
-                          onChange={handlePhoto} style={{ display: 'none' }} />
+                          onChange={handlePhoto} className="hidden" />
                       </div>
 
                       {/* Title + Full name — inline */}
                       <div className="form-group">
                         <label className="form-label">Title & Full Name *</label>
-                        <div style={{ display: 'flex', gap: 8 }}>
+                        <div className="flex gap-2">
                           <select
-                            className="form-input"
+                            className="form-input w-26 shrink-0"
                             name="title"
                             value={form.title}
                             onChange={handle}
                             required
-                            style={{ width: 90, flexShrink: 0, appearance: 'none', cursor: 'pointer' }}
                           >
                             <option value="">—</option>
                             <option value="Mr">Mr</option>
@@ -440,7 +345,7 @@ export default function RegisterPage() {
                             <option value="Prof">Prof</option>
                           </select>
                           <input
-                            className="form-input"
+                            className="form-input flex-1"
                             type="text"
                             name="full_name"
                             placeholder="Jane Smith"
@@ -448,7 +353,6 @@ export default function RegisterPage() {
                             onChange={handle}
                             required
                             autoComplete="name"
-                            style={{ flex: 1 }}
                           />
                         </div>
                       </div>
@@ -497,47 +401,32 @@ export default function RegisterPage() {
                       {/* Password */}
                       <div className="form-group">
                         <label className="form-label">Password *</label>
-                        <div style={{ position: 'relative' }}>
-                          <input className="form-input"
+                        <div className="relative">
+                          <input className="form-input pr-10"
                             type={showPassword ? 'text' : 'password'}
                             name="password"
                             placeholder="••••••••"
                             value={form.password} onChange={handle}
-                            required autoComplete="new-password"
-                            style={{ paddingRight: 40 }} />
+                            required autoComplete="new-password" />
                           <button type="button"
                             onClick={() => setShowPassword(v => !v)}
-                            style={{
-                              position: 'absolute', right: 12, top: '50%',
-                              transform: 'translateY(-50%)',
-                              background: 'none', border: 'none',
-                              cursor: 'pointer', padding: 0,
-                              display: 'flex', alignItems: 'center', color: 'var(--ink3)',
-                            }}>
+                            className="absolute right-3 top-1/2 -translate-y-1/2 bg-transparent border-0 cursor-pointer p-0 flex items-center text-slate">
                             {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
                           </button>
                         </div>
 
                         {/* Strength bar */}
                         {form.password && (
-                          <div style={{ marginTop: 8 }}>
-                            <div style={{ display: 'flex', gap: 4, marginBottom: 4 }}>
+                          <div className="mt-2">
+                            <div className="flex gap-1 mb-1">
                               {[1, 2, 3, 4, 5].map(i => (
-                                <div key={i} style={{
-                                  flex: 1, height: 3, borderRadius: 2,
-                                  background: i <= strength.score ? strength.color : 'var(--rule)',
-                                  transition: 'background 0.3s',
-                                }} />
+                                <div key={i} className="flex-1 h-0.75 rounded-sm transition-colors" style={{ background: i <= strength.score ? strength.color : 'var(--color-line)' }} />
                               ))}
                             </div>
-                            <span style={{
-                              fontFamily: "'Inconsolata', monospace", fontSize: 10,
-                              textTransform: 'uppercase', letterSpacing: '0.08em',
-                              color: strength.color,
-                            }}>{strength.label}</span>
+                            <span className="text-xs" style={{ color: strength.color }}>{strength.label}</span>
                           </div>
                         )}
-                        <p style={{ fontSize: 11.5, color: 'var(--ink3)', marginTop: 6 }}>
+                        <p className="text-xs text-slate mt-1.5">
                           Min. 8 characters. Use uppercase, numbers, and symbols for strength.
                         </p>
                       </div>
@@ -545,35 +434,23 @@ export default function RegisterPage() {
                       {/* Confirm password */}
                       <div className="form-group">
                         <label className="form-label">Confirm Password *</label>
-                        <div style={{ position: 'relative' }}>
-                          <input className="form-input"
+                        <div className="relative">
+                          <input className="form-input pr-10"
                             type={showConfirm ? 'text' : 'password'}
                             name="confirm_password"
                             placeholder="••••••••"
                             value={form.confirm_password} onChange={handle}
-                            required autoComplete="new-password"
-                            style={{ paddingRight: 40 }} />
+                            required autoComplete="new-password" />
                           <button type="button"
                             onClick={() => setShowConfirm(v => !v)}
-                            style={{
-                              position: 'absolute', right: 12, top: '50%',
-                              transform: 'translateY(-50%)',
-                              background: 'none', border: 'none',
-                              cursor: 'pointer', padding: 0,
-                              display: 'flex', alignItems: 'center', color: 'var(--ink3)',
-                            }}>
+                            className="absolute right-3 top-1/2 -translate-y-1/2 bg-transparent border-0 cursor-pointer p-0 flex items-center text-slate">
                             {showConfirm ? <EyeOff size={16} /> : <Eye size={16} />}
                           </button>
                         </div>
 
                         {/* Match indicator */}
                         {form.confirm_password && (
-                          <p style={{
-                            fontSize: 11.5, marginTop: 6,
-                            color: form.password === form.confirm_password ? 'var(--accent)' : 'var(--red)',
-                            fontFamily: "'Inconsolata', monospace",
-                            textTransform: 'uppercase', letterSpacing: '0.08em',
-                          }}>
+                          <p className={`text-xs mt-1.5 ${form.password === form.confirm_password ? 'text-midnight' : 'text-danger'}`}>
                             {form.password === form.confirm_password
                               ? '✓ Passwords match'
                               : '✗ Passwords do not match'}
@@ -582,14 +459,8 @@ export default function RegisterPage() {
                       </div>
 
                       {/* Silent collection notice */}
-                      <div style={{
-                        background: 'var(--surf)',
-                        border: '1px solid var(--rule)',
-                        borderLeft: '3px solid var(--accent)',
-                        borderRadius: '0 8px 8px 0',
-                        padding: '12px 14px', marginTop: 4,
-                      }}>
-                        <p style={{ fontSize: 12, color: 'var(--ink3)', lineHeight: 1.65, margin: 0 }}>
+                      <div className="bg-cloud rounded-xs py-3 px-3.5 mt-1">
+                        <p className="text-xs text-slate leading-[1.65] m-0">
                           Upon registration, your timezone, locale, platform, and IP address are
                           collected automatically to help secure your account and personalise your experience.
                         </p>
@@ -619,59 +490,47 @@ export default function RegisterPage() {
                       {/* City + State */}
                       <div className="form-group">
                         <label className="form-label">City & State / Region {optionalBadge}</label>
-                        <div style={{ display: 'flex', gap: 8 }}>
-                          <input className="form-input" type="text" name="city"
+                        <div className="flex gap-2">
+                          <input className="form-input flex-1" type="text" name="city"
                             placeholder="New York"
                             value={form.city} onChange={handle}
-                            autoComplete="address-level2"
-                            style={{ flex: 1 }} />
-                          <input className="form-input" type="text" name="state"
+                            autoComplete="address-level2" />
+                          <input className="form-input w-20 shrink-0" type="text" name="state"
                             placeholder="NY"
                             value={form.state} onChange={handle}
-                            autoComplete="address-level1"
-                            style={{ width: 80, flexShrink: 0 }} />
+                            autoComplete="address-level1" />
                         </div>
                       </div>
 
                       {/* Postal code + Country */}
                       <div className="form-group">
                         <label className="form-label">Postal Code & Country {optionalBadge}</label>
-                        <div style={{ display: 'flex', gap: 8 }}>
-                          <input className="form-input" type="text" name="postal_code"
+                        <div className="flex gap-2">
+                          <input className="form-input w-27.5 shrink-0" type="text" name="postal_code"
                             placeholder="10001"
                             value={form.postal_code} onChange={handle}
-                            autoComplete="postal-code"
-                            style={{ width: 110, flexShrink: 0 }} />
-                          <input className="form-input" type="text" name="country"
+                            autoComplete="postal-code" />
+                          <input className="form-input flex-1" type="text" name="country"
                             placeholder="United States"
                             value={form.country} onChange={handle}
-                            autoComplete="country-name"
-                            style={{ flex: 1 }} />
+                            autoComplete="country-name" />
                         </div>
                       </div>
 
                       {/* Terms */}
-                      <div style={{
-                        display: 'flex', alignItems: 'flex-start', gap: 10,
-                        marginTop: 8, marginBottom: 24,
-                      }}>
+                      <div className="flex items-start gap-2.5 mt-2 mb-6">
                         <input
                           type="checkbox"
                           id="terms"
                           checked={agreedToTerms}
                           onChange={e => setAgreedToTerms(e.target.checked)}
-                          style={{
-                            marginTop: 2, flexShrink: 0,
-                            accentColor: 'var(--accent)', cursor: 'pointer',
-                          }}
+                          className="mt-0.5 shrink-0 size-4.5 accent-bronze cursor-pointer"
                         />
-                        <label htmlFor="terms" style={{
-                          fontSize: 13, color: 'var(--ink2)', lineHeight: 1.6, cursor: 'pointer',
-                        }}>
+                        <label htmlFor="terms" className="text-sm text-slate leading-[1.6] cursor-pointer">
                           I agree to the{' '}
                           <span
                               onClick={() => setShowTerms(true)}
-                              style={{ color: 'var(--accent)', cursor: 'pointer', textDecoration: 'underline' }}
+                              className="text-link"
                             >
                               Terms of Service and Privacy Policy.
                             </span>
@@ -685,153 +544,64 @@ export default function RegisterPage() {
                   )}
 
                   {/* ── Navigation buttons ──────────────────────────────── */}
-                  <div style={{ display: 'flex', gap: 10, marginTop: step === 3 ? 0 : 8 }}>
+                  <div className={`flex gap-2.5 ${step === 3 ? 'mt-0' : 'mt-2'}`}>
                     {step > 1 && (
                       <button type="button" onClick={prevStep}
                         disabled={loading}
-                        className="btn-ghost"
-                        style={{ flex: 1, justifyContent: 'center', opacity: loading ? 0.5 : 1 }}>
+                        className={`btn-ghost flex-1 justify-center ${loading ? 'opacity-50' : 'opacity-100'}`}>
                         ← Back
                       </button>
                     )}
 
                     {step < 3 ? (
                       <button type="button" onClick={nextStep}
-                        className="btn-green"
-                        style={{ flex: 1, justifyContent: 'center' }}>
+                        className="btn-green flex-1 justify-center">
                         Continue
-                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none"
-                          stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                          <line x1="5" y1="12" x2="19" y2="12" />
-                          <polyline points="12 5 19 12 12 19" />
-                        </svg>
                       </button>
                     ) : (
                       <button type="submit"
-                        className="btn-green"
-                        disabled={loading}
-                        style={{ flex: 1, justifyContent: 'center', opacity: loading ? 0.7 : 1 }}>
+                        className={`btn-green flex-1 justify-center ${loading ? 'opacity-70' : 'opacity-100'}`}
+                        disabled={loading}>
                         {loading ? (
                           <>
                             {loadingMessage}
                             <svg width="15" height="15" viewBox="0 0 24 24" fill="none"
                               stroke="currentColor" strokeWidth="2.5" strokeLinecap="round"
-                              style={{ animation: 'spin 1s linear infinite' }}>
+                              className="animate-spin">
                               <path d="M21 12a9 9 0 1 1-6.219-8.56" />
                             </svg>
                           </>
                         ) : (
                           <>
                             Create Account
-                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none"
-                              stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                              <line x1="5" y1="12" x2="19" y2="12" />
-                              <polyline points="12 5 19 12 12 19" />
-                            </svg>
                           </>
                         )}
                       </button>
                     )}
                   </div>
 
-                  <p style={{ fontSize: 12, color: 'var(--ink3)', textAlign: 'center', marginTop: 14, lineHeight: 1.6 }}>
+                  <p className="form-fine">
                     Already have an account?{' '}
-                    <Link to="/login" style={{ color: 'var(--accent)' }}>Sign in</Link>
+                    <Link to="/login" className="text-link">Sign in</Link>
                   </p>
 
                 </form>
-
-                {/* Divider */}
-                <div style={{ display: 'flex', alignItems: 'center', gap: 12, margin: '28px 0 20px' }}>
-                  <div style={{ flex: 1, height: 1, background: 'var(--rule)' }} />
-                  <span style={{
-                    fontFamily: "'Inconsolata', monospace", fontSize: 11,
-                    textTransform: 'uppercase', letterSpacing: '0.10em', color: 'var(--ink3)',
-                  }}>Secure Access</span>
-                  <div style={{ flex: 1, height: 1, background: 'var(--rule)' }} />
-                </div>
-
-                {/* Trust badges */}
-                <div style={{ display: 'flex', justifyContent: 'center', gap: 24, flexWrap: 'wrap' }}>
-                  {['SOC 2 Ready', 'TLS Encrypted', 'Attorney-Grade'].map((badge, i) => (
-                    <div key={i} style={{ display: 'flex', alignItems: 'center', gap: 5 }}>
-                      <div style={{
-                        width: 5, height: 5, borderRadius: '50%',
-                        background: 'var(--accent)', opacity: 0.6,
-                      }} />
-                      <span style={{
-                        fontFamily: "'Inconsolata', monospace", fontSize: 10,
-                        textTransform: 'uppercase', letterSpacing: '0.08em', color: 'var(--ink3)',
-                      }}>{badge}</span>
-                    </div>
-                  ))}
-                </div>
 
               </div>
 
               {/* ── Info Side ──────────────────────────────────────────────── */}
               <div>
-                <div className="eyebrow">Why Patent Gap AI</div>
-                <h2 className="serif" style={{ fontSize: 'clamp(22px, 2.5vw, 34px)', marginBottom: 18 }}>
-                  Built for IP Teams That Move at the <em>Speed of Infringement</em>
-                </h2>
-                <p style={{ fontSize: 15, fontWeight: 300, color: 'var(--ink2)', lineHeight: 1.8, marginBottom: 36 }}>
+                <h2 className="side-title">Built for IP Teams That Move at the Speed of Infringement</h2>
+                <p className="side-text">
                   From day one, your account gives you continuous monitoring, claim-level analysis,
                   and structured findings ready for legal review.
                 </p>
-
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 0 }}>
-                  {[
-                    { num: '01', title: 'Instant Portfolio Setup',  desc: 'Add patents by number and we begin monitoring for infringement signals immediately.' },
-                    { num: '02', title: 'Claim-Level Analysis',     desc: 'Drill into individual claims to see exactly where potential infringement is occurring.' },
-                    { num: '03', title: 'Structured Findings',      desc: 'Attorney-ready reports with source citations, evidence chains, and export options.' },
-                    { num: '04', title: 'Continuous Alerts',        desc: 'Get notified when new infringement signals are detected across your monitored portfolio.' },
-                  ].map((item, i) => (
-                    <div key={i} className="att-item" style={{ paddingLeft: 0 }}>
-                      <span className="att-num">{item.num}</span>
-                      <div>
-                        <h4 style={{ fontSize: 16, fontWeight: 600, color: 'var(--deep)', marginBottom: 4 }}>{item.title}</h4>
-                        <p style={{ fontSize: 14, fontWeight: 300, color: 'var(--ink2)', lineHeight: 1.65 }}>{item.desc}</p>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-
-                <div style={{
-                  marginTop: 36, background: 'var(--surf)',
-                  border: '1px solid var(--rule)', borderLeft: '3px solid var(--accent)',
-                  borderRadius: '0 8px 8px 0', padding: '18px 20px',
-                }}>
-                  <p style={{
-                    fontFamily: "'Libre Baskerville', serif", fontSize: 15,
-                    fontStyle: 'italic', color: 'var(--deep)', lineHeight: 1.65,
-                  }}>
-                    "Patent Gap AI gives us a live view of our entire portfolio's exposure.
-                    It's become an essential part of our enforcement workflow."
-                  </p>
-                  <p style={{
-                    fontFamily: "'Inconsolata', monospace", fontSize: 11,
-                    textTransform: 'uppercase', letterSpacing: '0.10em',
-                    color: 'var(--ink3)', marginTop: 10,
-                  }}>
-                    — Beta Partner, IP Litigation Firm
-                  </p>
-                </div>
-
-                <div style={{ marginTop: 24 }}>
-                  <p style={{ fontSize: 14, color: 'var(--ink3)', marginBottom: 12 }}>
-                    Already have an account?
-                  </p>
-                  <Link to="/login" className="btn-ghost"
-                    style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
-                    Sign In
-                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none"
-                      stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                      <line x1="5" y1="12" x2="19" y2="12" />
-                      <polyline points="12 5 19 12 12 19" />
-                    </svg>
-                  </Link>
-                </div>
+                <InfoList items={[
+                  { icon: 'add', title: 'Instant Portfolio Setup', desc: 'Add patents by number and we begin monitoring for infringement signals immediately.' },
+                  { icon: 'claim', title: 'Claim-Level Analysis', desc: 'Drill into individual claims to see exactly where potential infringement is occurring.' },
+                  { icon: 'report', title: 'Structured Findings', desc: 'Attorney-ready reports with source citations, evidence chains, and export options.' },
+                  { icon: 'bell', title: 'Continuous Alerts', desc: 'Get notified when new infringement signals are detected across your monitored portfolio.' },
+                ]} />
               </div>
 
             </div>
@@ -839,50 +609,22 @@ export default function RegisterPage() {
         </div>
       </div>
 
-      <style>{`
-        @keyframes spin {
-          from { transform: rotate(0deg); }
-          to   { transform: rotate(360deg); }
-        }
-      `}</style>
 
       {showTerms && (
-  <div style={{
-    position: 'fixed',
-    inset: 0,
-    background: 'rgba(0,0,0,0.7)',
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    zIndex: 1000
-  }}>
-    <div style={{
-      width: '60%',
-      height: '90%',
-      background: 'white',
-      borderRadius: 10,
-      overflow: 'hidden',
-      display: 'flex',
-      flexDirection: 'column'
-    }}>
+  <div className="fixed inset-0 bg-midnight/70 flex items-center justify-center z-1000">
+    <div className="h-[90%] w-[min(960px,92%)] bg-white rounded-sm text-midnight overflow-hidden flex flex-col">
       
       {/* Header */}
-      <div style={{
-        padding: '10px 16px',
-        borderBottom: '1px solid #eee',
-        display: 'flex',
-        justifyContent: 'space-between',
-        alignItems: 'center'
-      }}>
-        <h3>Terms & Conditions</h3>
-        <button onClick={() => setShowTerms(false)}>✕</button>
+      <div className="py-2.5 pr-3 pl-6 border-b border-b-frame flex justify-between items-center">
+        <h3 className="font-serif text-[26px] font-semibold">Terms & Conditions</h3>
+        <button onClick={() => setShowTerms(false)} aria-label="Close" className="flex size-11 items-center justify-center rounded-full hover:bg-cloud">✕</button>
       </div>
 
       {/* PDF Viewer */}
       <iframe
         src="./PatentGapBetaAgreement.pdf"
         title="Terms"
-        style={{ flex: 1, border: 'none' }}
+        className="flex-1 border-0"
       />
     </div>
   </div>

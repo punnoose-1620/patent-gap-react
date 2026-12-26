@@ -36,49 +36,27 @@ const EditableTitleRow = ({ caseId, initialValue, onSave, field = 'title' }) => 
 
   if (editing) {
   return (
-    <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', width: '100%' }}>
+    <div className="flex items-center gap-2 flex-wrap w-full">
       <input
         autoFocus
         value={draft}
         onChange={e => setDraft(e.target.value)}
         onKeyDown={handleKeyDown}
         disabled={saving}
-        style={{
-          fontFamily: "'Libre Baskerville', serif",
-          fontStyle: 'italic',
-          fontSize: 'clamp(20px, 3vw, 28px)',
-          fontWeight: 400,
-          color: 'inherit',
-          background: 'transparent',           // ← matches page background
-          border: 'none',                       // ← no box
-          borderBottom: '2px solid var(--accent)', // ← just an underline
-          borderRadius: 0,
-          padding: '2px 0',
-          outline: 'none',
-          width: '100%',
-          minWidth: 200,
-          opacity: saving ? 0.6 : 1,
-          transition: 'border-color 0.15s',
-          letterSpacing: '-0.01em',            // matches your page-title style
-          lineHeight: 1.2,
-        }}
-        onFocus={e => e.target.style.borderBottomColor = 'var(--accent)'}
-        onBlur={e => e.target.style.borderBottomColor = 'var(--rule2)'}
+        className={`font-serif text-inherit font-semibold text-current bg-transparent border-0 border-b-2 border-b-current rounded-none py-0.5 px-0 outline-none w-full min-w-50 transition-colors leading-[1.2] focus:border-b-gold ${saving ? 'opacity-60' : 'opacity-100'}`}
       />
-      <div style={{ display: 'flex', gap: 6, flexShrink: 0 }}>
+      <div className="flex gap-1.5 shrink-0">
         <button
-          className="btn-new"
+          className={`btn-new btn-sm ${saving ? 'opacity-70' : 'opacity-100'}`}
           onClick={handleSave}
           disabled={saving}
-          style={{ padding: '5px 14px', fontSize: 11, opacity: saving ? 0.7 : 1 }}
         >
           {saving ? 'Saving…' : 'Save'}
         </button>
         <button
-          className="btn-export"
+          className="btn-export btn-sm"
           onClick={() => setEditing(false)}
           disabled={saving}
-          style={{ padding: '5px 14px', fontSize: 11 }}
         >
           Cancel
         </button>
@@ -91,14 +69,14 @@ const EditableTitleRow = ({ caseId, initialValue, onSave, field = 'title' }) => 
     <div
       onClick={() => { setDraft(initialValue); setEditing(true); }}
       title="Click to edit title"
-      style={{ display: 'inline-flex', alignItems: 'center', gap: 8, cursor: 'pointer' }}
+      className="cursor-pointer"
     >
-      <em>{initialValue || 'Untitled Case'}</em>
+      {initialValue || 'Untitled Case'}
       <svg
-        width="13" height="13" viewBox="0 0 24 24" fill="none"
-        stroke="var(--ink3)" strokeWidth="2"
+        width="18" height="18" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" strokeWidth="2"
         strokeLinecap="round" strokeLinejoin="round"
-        style={{ flexShrink: 0, opacity: 0.45 }}
+        className="ml-3 inline-block align-baseline opacity-75"
       >
         <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
         <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>

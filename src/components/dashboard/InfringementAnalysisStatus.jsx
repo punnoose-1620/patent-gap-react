@@ -1,4 +1,4 @@
-import { RefreshCw, Clock, CheckCircle2, XCircle } from 'lucide-react';
+import { RefreshCw, Clock, CheckCircle2, XCircle, FileText, ShoppingCart } from 'lucide-react';
 import { isAnalysisInFlight } from '../../utils/infringementAnalysisStatus';
 // ─────────────────────────────────────────────────────────────
 // Pipeline stage order. Per spec: Asserted → Independent → Core → Pivotal.
@@ -78,7 +78,7 @@ const deriveStageState = (flags, kind, presentClaimTypes, isFlatClaimsArray) => 
 };
 
 const StageDots = ({ stages, accentVar }) => (
-  <div style={{ display: 'flex', alignItems: 'center', gap: 5, flexWrap: 'wrap' }}>
+  <div className="flex items-center gap-1.25 flex-wrap">
     {stages
     .filter(s => s.status !== null)
     .map((s, i) => {
@@ -90,25 +90,17 @@ const StageDots = ({ stages, accentVar }) => (
         <span
           key={s.key}
           title={`${s.label}: ${s.status || 'Pending'}`}
-          style={{
-            display: 'inline-flex', alignItems: 'center', gap: 4,
-            fontSize: 9, fontFamily: "'Inconsolata', monospace", fontWeight: 600,
-            textTransform: 'uppercase', letterSpacing: '0.04em',
-            padding: '2px 6px', borderRadius: 4,
-            color: isError ? 'var(--red, #B22222)'
-                 : isDone ? '#1b5e20'
+          className={`inline-flex items-center gap-1 text-xs font-semibold py-0.5 px-1.5 rounded-lg ${isPending ? 'opacity-55' : 'opacity-100'}`} style={{ color: isError ? 'var(--color-danger)'
+                 : isDone ? 'var(--color-navy)'
                  : isActive ? accentVar
-                 : 'var(--ink3)',
-            background: isError ? 'var(--red-soft, rgba(178,34,34,0.10))'
-                      : isDone ? 'rgba(46,125,50,0.10)'
+                 : 'var(--color-soft)', background: isError ? 'var(--color-danger-tint)'
+                      : isDone ? 'color-mix(in srgb, var(--color-navy) 10%, transparent)'
                       : isActive ? 'color-mix(in srgb, ' + accentVar + ' 14%, transparent)'
-                      : 'var(--surf2)',
-            opacity: isPending ? 0.55 : 1,
-          }}
+                      : 'var(--color-press)' }}
         >
           {isDone && <CheckCircle2 size={10} />}
           {isError && <XCircle size={10} />}
-          {isActive && <RefreshCw size={10} style={{ animation: 'spin 1s linear infinite' }} />}
+          {isActive && <RefreshCw size={10} className="animate-spin" />}
           {s.label}
         </span>
       );
@@ -125,7 +117,7 @@ const AnalysisPipelinePanel = ({
   flags,
   kind,            // 'patent' | 'product'
   timeTaken,       // e.g. "01h 10m 30s"
-  accentVar = 'var(--accent)',
+  accentVar = 'var(--color-navy)',
   presentClaimTypes,
   isFlatClaimsArray,
 }) => {
@@ -139,51 +131,36 @@ const AnalysisPipelinePanel = ({
     : `${title} analysis in progress…`;
 
   const headlineColor =
-    state === 'error' ? 'var(--red, #B22222)'
-    : state === 'completed' ? 'var(--ink)'
-    : 'var(--ink)';
+    state === 'error' ? 'var(--color-danger)'
+    : state === 'completed' ? 'var(--color-ink)'
+    : 'var(--color-ink)';
 
   return (
-    <div style={{
-      flex: 1, minWidth: 260,
-      border: '1px solid var(--rule2)', borderRadius: 10,
-      padding: '16px 18px',
-      background: state === 'error' ? 'var(--red-soft, rgba(178,34,34,0.05))' : 'var(--surf)',
-    }}>
-      <div style={{ display: 'flex', alignItems: 'flex-start', gap: 12, marginBottom: 10 }}>
-        <div style={{
-          width: 32, height: 32, flexShrink: 0, borderRadius: 8,
-          display: 'flex', alignItems: 'center', justifyContent: 'center',
-          background: state === 'error' ? 'var(--red-soft, rgba(178,34,34,0.10))' : 'var(--acc-soft)',
-        }}>
+    <div className={`flex-1 min-w-65 rounded-panel px-5 py-4 ${state === 'error' ? 'bg-danger-tint' : 'bg-tint'}`}>
+      <div className="flex items-start gap-3 mb-2.5">
+        <div className={`size-8 shrink-0 rounded-xl flex items-center justify-center ${state === 'error' ? 'bg-danger-tint' : 'bg-press'}`}>
           {state === 'in_progress' ? (
-            <RefreshCw size={15} color={accentVar} style={{ animation: 'spin 1.2s linear infinite' }} />
+            <RefreshCw size={15} color={accentVar} className="animate-spin" />
           ) : state === 'completed' ? (
-            <CheckCircle2 size={16} color="#2E7D32" />
+            <CheckCircle2 size={16} color="var(--color-navy)" />
           ) : state === 'error' ? (
-            <XCircle size={16} color="var(--red, #B22222)" />
+            <XCircle size={16} color="var(--color-danger)" />
           ) : (
             icon
           )}
         </div>
 
-        <div style={{ flex: 1, minWidth: 0 }}>
-          <p style={{ fontSize: 13.5, fontWeight: 600, color: headlineColor, margin: '0 0 3px' }}>
+        <div className="flex-1 min-w-0">
+          <p className="text-sm font-semibold mb-0.75" style={{ color: headlineColor }}>
             {headline}
           </p>
           {state === 'error' && erroredAt && (
-            <p style={{
-              fontFamily: "'Inconsolata', monospace", fontSize: 10.5, color: 'var(--ink3)',
-              margin: '0 0 6px', textTransform: 'uppercase', letterSpacing: '0.06em',
-            }}>
+            <p className="text-xs text-soft mb-1.5">
               Halted at {erroredAt.label} — later stages were not run
             </p>
           )}
           {timeTaken && (
-            <p style={{
-              fontFamily: "'Inconsolata', monospace", fontSize: 10.5, color: 'var(--ink3)',
-              margin: 0, display: 'flex', alignItems: 'center', gap: 5,
-            }}>
+            <p className="text-xs text-soft m-0 flex items-center gap-1.25">
               <Clock size={11} />
               Last run took {timeTaken}
             </p>
@@ -233,47 +210,21 @@ const InfringementAnalysisStatus = ({
     : null;
 
   return (
-    <div className="pd-card-body" style={{ marginBottom: 16 }}>
+    <div className="pd-card-body mb-4">
 
        {isInFlight && progressMsg && (
-        <div style={{
-          display: 'flex', alignItems: 'center', gap: 12,
-          marginBottom: 14, paddingBottom: 14,
-          borderBottom: '1px solid var(--rule2)',
-        }}>
-          <div style={{
-            width: 28, height: 28, flexShrink: 0,
-            border: '2.5px solid var(--rule2)',
-            borderTop: '2.5px solid var(--amber, #b45309)',
-            borderRadius: '50%',
-            animation: 'spin 1.2s linear infinite',
-          }} />
-          <div style={{ flex: 1, minWidth: 0 }}>
-            <p style={{ fontSize: 13.5, fontWeight: 600, color: 'var(--ink)', margin: '0 0 2px' }}>
+        <div className="flex items-center gap-3 mb-3.5 pb-3.5 border-b border-b-line">
+          <div className="size-7 shrink-0 border-2 border-line border-t-2 border-t-warn rounded-full animate-spin" />
+          <div className="flex-1 min-w-0">
+            <p className="text-sm font-semibold text-ink mb-0.5">
               {progressMsg.title}
             </p>
-            <p style={{
-              fontFamily: "'Inconsolata', monospace",
-              fontSize: 11, color: 'var(--ink3)', margin: 0,
-            }}>
+            <p className="text-xs text-soft m-0">
               {progressMsg.detail}
             </p>
           </div>
-          <span style={{
-            flexShrink: 0,
-            display: 'inline-flex', alignItems: 'center', gap: 6,
-            fontFamily: "'Inconsolata', monospace",
-            fontSize: 10, fontWeight: 600,
-            textTransform: 'uppercase', letterSpacing: '0.10em',
-            padding: '4px 10px', borderRadius: 5,
-            background: 'var(--amber-soft, rgba(251,191,36,0.12))',
-            color: 'var(--amber, #b45309)',
-          }}>
-            <span style={{
-              width: 6, height: 6, borderRadius: '50%',
-              background: 'var(--amber, #b45309)',
-              animation: 'ia-pulse 1.4s ease-in-out infinite',
-            }} />
+          <span className="shrink-0 inline-flex items-center gap-1.5 text-xs font-semibold py-1 px-2.5 rounded-lg bg-gold-tint text-warn">
+            <span className="size-1.5 rounded-full bg-warn animate-pulse-dot" />
             Processing
           </span>
         </div>
@@ -281,15 +232,9 @@ const InfringementAnalysisStatus = ({
 
       {/* ── Last-run summary strip ── */}
       {(formattedDate || patentTimeTaken || productTimeTaken) && (
-        <div style={{
-          display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 14,
-          marginBottom: 14, paddingBottom: 14, borderBottom: '1px solid var(--rule2)',
-        }}>
+        <div className="flex items-center flex-wrap gap-3.5 mb-3.5 pb-3.5 border-b border-b-line">
           {formattedDate && (
-            <span style={{
-              fontFamily: "'Inconsolata', monospace", fontSize: 11, color: 'var(--ink3)',
-              display: 'flex', alignItems: 'center', gap: 6,
-            }}>
+            <span className="text-xs text-soft flex items-center gap-1.5">
               <Clock size={12} />
               Last analysis: {formattedDate}
             </span>
@@ -310,24 +255,24 @@ const InfringementAnalysisStatus = ({
       
       {/* ── Dual parallel pipelines — only show once real stage data exists ── */}
   {(Object.keys(patentFlags || {}).length > 0 || Object.keys(productFlags || {}).length > 0) && (
-      <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap' }}>
+      <div className="flex gap-4 flex-wrap">
         <AnalysisPipelinePanel
           title="Patent"
-          icon={<span style={{ fontSize: 15 }}>📄</span>}
+          icon={<FileText size={16} color="var(--color-navy)" />}
           flags={patentFlags}
           kind="patent"
           timeTaken={patentTimeTaken}
-          accentVar="var(--accent)"
+          accentVar="var(--color-navy)"
           presentClaimTypes={presentClaimTypes}
           isFlatClaimsArray={isFlatClaimsArray}
         />
         <AnalysisPipelinePanel
           title="Product"
-          icon={<span style={{ fontSize: 15 }}>🛒</span>}
+          icon={<ShoppingCart size={16} color="var(--color-navy)" />}
           flags={productFlags}
           kind="product"
           timeTaken={productTimeTaken}
-          accentVar="var(--amber, #b45309)"
+          accentVar="var(--color-navy)"
           presentClaimTypes={presentClaimTypes}
           isFlatClaimsArray={isFlatClaimsArray}
         />
@@ -335,10 +280,7 @@ const InfringementAnalysisStatus = ({
   )}
       {/* ── Retry action when overall status errored ── */}
       {isFailed && onRetry && (
-        <div style={{
-          display: 'flex', alignItems: 'center', justifyContent: 'flex-end',
-          marginTop: 14, paddingTop: 14, borderTop: '1px solid var(--rule2)',
-        }}>
+        <div className="flex items-center justify-end mt-3.5 pt-3.5 border-t border-t-line">
           <button className="btn-new" onClick={onRetry}>
             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor"
               strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
@@ -349,7 +291,6 @@ const InfringementAnalysisStatus = ({
         </div>
       )}
 
-      <style>{`@keyframes spin { from{transform:rotate(0deg)} to{transform:rotate(360deg)} }`}</style>
     </div>
   );
 };

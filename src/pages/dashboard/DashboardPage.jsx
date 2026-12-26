@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useStore } from '../../hooks/useStore';
 import { useUI } from '../../hooks/useUI';
 import { usePatents } from '../../hooks/usePatents';
@@ -12,6 +12,7 @@ import ProjectModal from '../../components/dashboard/ProjectModal';
 import DashboardSidebar from '../../components/layout/DashboardSidebar';
 import NotificationBell from '../../components/dashboard/NotificationBell'; 
 import FetchBar from '../../components/dashboard/FetchBar';
+import { PortfolioAnalysisButton, PortfolioAnalysisProgress } from '../../components/dashboard/PortfolioAnalysis';
 import { useUser } from '../../hooks/useUser';
 import FolderTabsBar from '../../components/dashboard/FolderTabsBar'
 import { useFolders, UNSORTED_ID } from '../../hooks/useFolders'
@@ -152,7 +153,9 @@ export default function DashboardPage() {
 
 
   const { folders, addCaseToFolder, removeCaseFromFolder } = useFolders()
-  const [activeFolderId, setActiveFolderId] = useState(UNSORTED_ID)
+  const location = useLocation();
+  // A folder clicked in the menu on another page opens here
+  const [activeFolderId, setActiveFolderId] = useState(() => location.state?.folderId || UNSORTED_ID)
   // Tab badge totals: named folders from folder.cases; unsorted from /my-cases pagination
   const [folderTotals, setFolderTotals] = useState({})
 
@@ -231,6 +234,13 @@ export default function DashboardPage() {
     await handleLoadDashboard(activeFolderId);
     setIsRefreshing(false);
   };
+
+  // Portfolio analysis: name of the open folder
+  const activeFolderName = activeFolderId === UNSORTED_ID
+    ? 'Unsorted'
+    : (folders.find((f) => f._id === activeFolderId)?.folder_name
+      || folders.find((f) => f._id === activeFolderId)?.name
+      || 'this folder');
 
   const handleSelectFolder = useCallback((folderId) => {
     setActiveFolderId(folderId);
@@ -495,6 +505,10 @@ export default function DashboardPage() {
 
   const scopedHighRisk = folderFilteredPatents.filter(p => p.isHighRisk).length;
 
+  // Display only: length of the small bar under each total (share of the loaded patents)
+  const statShare = (n) =>
+    ui.loading || !folderFilteredPatents.length ? 0 : Math.round((n / folderFilteredPatents.length) * 100);
+
   // Tab badges: prefer folder.cases length; fall back to live pagination totals
   const folderTabCounts = {
     [UNSORTED_ID]: folderTotals[UNSORTED_ID] ?? 0,
@@ -512,7 +526,7 @@ export default function DashboardPage() {
       const labels = {
         activeScans:     'Active Scans',
         patentsAnalyzed: 'All Patents',
-        highRiskMatches: 'High Risk Patents',
+        highRiskMatches: 'High Similarity Patents',
         clearedPatents:  'Cleared Patents',
       };
       return labels[statusFilter] || 'Active Patents';
@@ -621,7 +635,7 @@ export default function DashboardPage() {
         <div className="dash-content">
 
           {!alertDismissed && (highRiskMatchesValue > 0 || ui.error) && (
-            <div className="alert">
+            <div className={`alert${ui.error ? ' alert--error' : scopedHighRisk === 0 ? ' alert--calm' : ''}`}>
               <div className="alert-icon">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                   <path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
@@ -632,18 +646,19 @@ export default function DashboardPage() {
               <div className="alert-body">
                 {ui.error
                   ? <><strong>Error:</strong> {ui.error}</>
-                  : <><strong>{scopedHighRisk} HIGH risk findings</strong> require attorney review — potential infringement detected.</>
+                  : <><strong>{scopedHighRisk} HIGH similarity findings</strong> require attorney review — potential infringement detected.</>
                 }
               </div>
               <button className="alert-close" onClick={() => setAlertDismissed(true)}>×</button>
             </div>
           )}
 
-          {/* ── Page Header ── */}
+          {/* ── Navy banner: page header and totals ── */}
+          <section className="dash-hero">
           <div className="page-hd">
             <div>
               <div className="page-eyebrow">Overview</div>
-              <h1 className="page-title">Patent <em>Monitoring</em></h1>
+              <h1 className="page-title">Patent monitoring</h1>
             </div>
             <div className="hd-actions">
               {statusFilter && statusFilter !== 'all' && (
@@ -670,7 +685,7 @@ export default function DashboardPage() {
                   <line x1="12" y1="5" x2="12" y2="19"/>
                   <line x1="5" y1="12" x2="19" y2="12"/>
                 </svg>
-                Add Patent
+                Add patent
               </button>
             </div>
           </div>
@@ -682,7 +697,7 @@ export default function DashboardPage() {
           }
           <div className="stats-grid">
             <StatCard
-              title="Active Scans"
+              title="Active scans"
               //value={ui.loading ? '—' : (patents.stats.activeScans)}
               //value={ui.loading ? '—' : (patents.stats.activeScans || activePatents.length)}
               value={ui.loading ? '—' : scopedActive}
@@ -691,9 +706,10 @@ export default function DashboardPage() {
               color="blue"
               onClick={() => handleStatCardClick('activeScans')}
               isActive={statusFilter === 'activeScans'}
+              share={statShare(scopedActive)}
             />
             <StatCard
-              title="Patents Analyzed"
+              title="Patents analyzed"
              // value={ui.loading ? '—' : (patents.stats.patentsAnalyzed || patents.patents.length)}
               //value={ui.loading ? '—' : (patents.patents.length)}
              value={ui.loading ? '—' : folderFilteredPatents.length}
@@ -703,9 +719,10 @@ export default function DashboardPage() {
               color="purple"
               onClick={() => handleStatCardClick('patentsAnalyzed')}
               isActive={statusFilter === 'patentsAnalyzed'}
+              share={statShare(folderFilteredPatents.length)}
             />
             <StatCard
-              title="High Risk Matches"
+              title="High-similarity matches"
               //value={ui.loading ? '—' : highRiskMatchesValue}
               value={ui.loading ? '—' : scopedHighRisk}
               subtitle="Requires attention"
@@ -713,45 +730,54 @@ export default function DashboardPage() {
               color="yellow"
               onClick={() => handleStatCardClick('highRiskMatches')}
               isActive={statusFilter === 'highRiskMatches'}
+              share={statShare(scopedHighRisk)}
             />
             
             <StatCard
-              title="Cleared Patents"
+              title="Cleared patents"
               //value={ui.loading ? '—' : (closedPatents.length)}
               value={ui.loading ? '—' : scopedCleared}
              // value={ui.loading ? '—' : (patents.stats.clearedPatents || closedPatents.length)}
               //value={ui.loading ? '—' : (closedPatents.length)}
               //subtitle="No infringement"
-              subtitle="Cleared / Expired / Abandoned"
+              subtitle="Cleared, expired or abandoned"
               icon={<CheckCircle size={18} />}
               color="green"
               onClick={() => handleStatCardClick('clearedPatents')}
               isActive={statusFilter === 'clearedPatents'}
+              share={statShare(scopedCleared)}
             />
           </div>
+          </section>
 
           {/* ── Section Header ── */}
-          <div className="sec-hd">
+          <div className="sec-hd sec-hd--list">
             <div className="sec-hd-left">
               <div className="sec-ico">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--color-navy)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
                   <path d="M9 3H5a2 2 0 0 0-2 2v4m6-6h10a2 2 0 0 1 2 2v4M9 3v18m0 0h10a2 2 0 0 0 2-2V9M9 21H5a2 2 0 0 1-2-2V9m0 0h18"/>
                 </svg>
               </div>
               <div>
                 <div className="sec-eye">
                   <div className="live-dot" />
-                  Live Monitoring
+                  Monitoring live
                 </div>
                 <div className="sec-title">{sectionTitle}</div>
               </div>
             </div>
             <div className="sec-hd-right">
+              <PortfolioAnalysisButton
+                folderId={activeFolderId}
+                folderName={activeFolderName}
+                count={folderFilteredPatents.length}
+                onStarted={handleRefresh}
+              />
               <button className="btn-refresh" onClick={handleRefresh} aria-label="Refresh">
                 <RefreshCw size={13} className={isRefreshing ? 'animate-spin' : ''} />
               </button>
               <button
-                className="btn-viewall"
+                className="btn-export btn-sm hidden"
                 onClick={() => filterPatents({ status: 'all', searchQuery: '' })}
               >
                 <span>View All</span>
@@ -763,49 +789,47 @@ export default function DashboardPage() {
             </div>
           </div>
 
-          <FolderTabsBar
-            folders={folders}
-            activeFolderId={activeFolderId}
-            onSelectFolder={handleSelectFolder}
-            counts={folderTabCounts}
-          />
+          <PortfolioAnalysisProgress />
+
+          <div className="list-tools">
+            <FolderTabsBar
+              folders={folders}
+              activeFolderId={activeFolderId}
+              onSelectFolder={handleSelectFolder}
+              counts={folderTabCounts}
+            />
+            <p className="list-key">Marks on the bar: medium from 70%, high from 90%</p>
+          </div>
 
           {/* ── Loading state ── */}
           {ui.loading && (
-            <div style={{ textAlign: 'center', padding: '48px 0' }}>
-              <div style={{
-                width: 36, height: 36, border: '3px solid var(--rule2)',
-                borderTop: '3px solid var(--accent)', borderRadius: '50%',
-                animation: 'spin 1s linear infinite', margin: '0 auto 12px',
-              }} />
-              <p style={{ fontSize: 14, color: 'var(--ink3)' }}>Loading projects...</p>
+            <div className="text-center py-12 px-0">
+              <div className="size-9 border-3 border-line border-t-3 border-t-navy rounded-full animate-spin mx-auto mt-0 mb-3" />
+              <p className="text-sm text-soft">Loading projects...</p>
             </div>
           )}
 
           {/* ── Empty state ── */}
           {!ui.loading && filteredPatents.length === 0 && (
-            <div style={{ textAlign: 'center', padding: '48px 0', color: 'var(--ink3)' }}>
-              <div style={{ fontSize: 48, marginBottom: 16 }}>
-                {searchQuery.trim() ? '🔍' : statusFilter && statusFilter !== 'all' ? '🗂️' : '📭'}
-              </div>
+            <div className="empty-state">
               {searchQuery.trim() ? (
                 <>
-                  <p style={{ fontSize: 15 }}>No patents match <strong>"{searchQuery}"</strong>.</p>
-                  <button className="btn-export" style={{ marginTop: 20 }} onClick={() => filterPatents({ searchQuery: '' })}>
+                  <p className="mx-auto max-w-[46ch]">No patents match <strong>"{searchQuery}"</strong>.</p>
+                  <button className="btn-export mt-5 bg-white" onClick={() => filterPatents({ searchQuery: '' })}>
                     Clear search
                   </button>
                 </>
               ) : statusFilter && statusFilter !== 'all' ? (
                 <>
-                  <p style={{ fontSize: 15 }}>No patents in this category.</p>
-                  <button className="btn-export" style={{ marginTop: 20 }} onClick={() => filterPatents({ status: 'all' })}>
+                  <p className="mx-auto max-w-[46ch]">No patents in this category.</p>
+                  <button className="btn-export mt-5 bg-white" onClick={() => filterPatents({ status: 'all' })}>
                     Show all patents
                   </button>
                 </>
               ) : (
                 <>
-                  <p style={{ fontSize: 15 }}>No patents found. Add a patent to get started.</p>
-                  <button className="btn-new" style={{ marginTop: 20 }} onClick={() => setIsModalOpen(true)}>
+                  <p className="mx-auto max-w-[46ch]">No patents found. Add a patent to get started.</p>
+                  <button className="btn-new mt-5" onClick={() => setIsModalOpen(true)}>
                     + Add Patent
                   </button>
                 </>
@@ -827,12 +851,15 @@ export default function DashboardPage() {
           {!ui.loading && filteredPatents.length > 0 && (
             
             <>
+              <div className="list-head list-cols-patent" aria-hidden="true">
+                <span>Patent</span><span>Status</span><span>Similarity</span><span>Last finding</span><span>Review</span>
+              </div>
               <div className="patents-grid">
                 {filteredPatents.map((patent, index) => (
                   <div
                     key={patent.id}
-                    className="animate-fadeInUp"
-                    style={{ animationDelay: `${0.5 + index * 0.1}s`, opacity: 0 }}
+                    className="animate-fade-up"
+                    style={{ animationDelay: `${Math.min(index * 0.05, 0.4)}s` }}
                   >
                     
                    <ProjectCard {...patent} 
@@ -845,12 +872,12 @@ export default function DashboardPage() {
                 ))}
               </div>
               {isLoadingMore && (
-                <p style={{ textAlign: 'center', marginTop: 16, color: 'var(--ink3)', fontSize: 13 }}>
+                <p className="text-center mt-4 text-soft text-sm">
                   Loading more patents...
                 </p>
               )}
               {!patents.pagination.hasNext && patents.patents.length > 0 && (
-                <p style={{ textAlign: 'center', marginTop: 16, color: 'var(--ink3)', fontSize: 13 }}>
+                <p className="text-center mt-4 text-soft text-sm">
                   End of list
                 </p>
               )}
@@ -859,16 +886,16 @@ export default function DashboardPage() {
 
           {/* Always mount when more folder pages exist — even if current filter view is empty */}
           {!ui.loading && patents.pagination.hasNext && (
-            <div ref={loadMoreRef} style={{ height: 1 }} aria-hidden />
+            <div ref={loadMoreRef} className="h-px" aria-hidden />
           )}
 
           {/* ── Weekly Search Section ── */}
           {!searchQuery.trim() && (!statusFilter || statusFilter === 'all') && (
             <>
-              <div className="sec-hd" style={{ marginTop: 40 }}>
+              <div className="sec-hd sec-hd--list">
                 <div className="sec-hd-left">
                   <div className="sec-ico">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--color-navy)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
                       <circle cx="11" cy="11" r="8"/>
                       <line x1="21" y1="21" x2="16.65" y2="16.65"/>
                     </svg>
@@ -876,34 +903,28 @@ export default function DashboardPage() {
                   <div>
                     <div className="sec-eye">
                       <div className="live-dot" />
-                      Automated Monitoring
+                      Automated monitoring
                     </div>
-                    <div className="sec-title">Weekly Search Results</div>
+                    <div className="sec-title">Weekly search results</div>
                   </div>
                 </div>
               </div>
 
-              <div className="pcard patented weekly-card">
-                <div className="pcard-top">
-                  <span className="pcard-badge patented">
-                    <span className="pcard-dot" />
-                    Active
+              <div className="weekly-card">
+                <div className="weekly-main">
+                  <div className="font-semibold">Automated VGR Monitoring</div>
+                  <p className="mt-1 max-w-[64ch] text-soft">
+                    Weekly automated scans monitor competitor filings and industry changes relevant to your portfolio.
+                  </p>
+                </div>
+                <div className="weekly-side">
+                  <span className="status-dot"><span className="pcard-dot" />Active</span>
+                  <span className="font-semibold">{patents.stats.newResults || 0} new results</span>
+                  <span className="text-xs text-soft">
+                    {patents.stats.lastScanDate
+                      ? `Last scan: ${formatDate(patents.stats.lastScanDate)}`
+                      : 'Last scan: Loading...'}
                   </span>
-                </div>
-                <div className="pcard-title" style={{ fontSize: 15 }}>Automated VGR Monitoring</div>
-                <div className="pcard-num">
-                  {patents.stats.lastScanDate
-                    ? `Last scan: ${formatDate(patents.stats.lastScanDate)}`
-                    : 'Last scan: Loading...'}
-                </div>
-                <p style={{ fontSize: 13, color: 'var(--ink2)', margin: '10px 0', lineHeight: 1.6, fontWeight: 300 }}>
-                  Weekly automated scans monitor competitor filings and industry changes relevant to your portfolio.
-                </p>
-                <div className="pcard-foot">
-                  <div className="pcard-live">
-                    <div className="live-bars"><span /><span /><span /><span /></div>
-                    {patents.stats.newResults || 0} new results
-                  </div>
                 </div>
               </div>
             </>
@@ -912,112 +933,6 @@ export default function DashboardPage() {
         </div>
       </main>
 
-      <style>{`
-              @keyframes spinLoader {
-          from {
-            transform: rotate(0deg);
-          }
-          to {
-            transform: rotate(360deg);
-          }
-        }
-        @keyframes spin {
-          from { transform: rotate(0deg); }
-          to   { transform: rotate(360deg); }
-        }
-        @keyframes fadeInUp {
-          from { opacity: 0; transform: translateY(20px); }
-          to   { opacity: 1; transform: translateY(0); }
-        }
-        .animate-fadeInUp { animation: fadeInUp 0.6s ease-out forwards; }
-
-        .tn-search { position: relative; display: flex; align-items: center; }
-        .tn-search-clear {
-          position: absolute; right: 8px; background: none; border: none;
-          cursor: pointer; font-size: 16px; line-height: 1; color: var(--ink3);
-          padding: 0 2px; display: flex; align-items: center;
-        }
-        .tn-search-clear:hover { color: var(--ink1); }
-
-        .btn-filter-reset {
-          display: inline-flex; align-items: center; gap: 5px;
-          padding: 5px 10px; border-radius: 20px;
-          border: 1px solid var(--accent);
-          background: color-mix(in srgb, var(--accent) 10%, transparent);
-          color: var(--accent); font-size: 12px; cursor: pointer;
-          font-weight: 500; transition: background 0.15s;
-        }
-        .btn-filter-reset:hover { background: color-mix(in srgb, var(--accent) 20%, transparent); }
-
-        .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; margin-bottom: 32px; }
-        .patents-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
-        .weekly-card { max-width: 100%; width: 100%; }
-
-        .tn-center { display: flex; }
-        .tn-sep { display: block; }
-        .tn-sub { display: block; }
-        .tn-btn-label { display: inline; }
-        .btn-label { display: inline; }
-        .tn-btn--home span { display: inline; }
-
-        @media (max-width: 1279px) {
-          .stats-grid { gap: 16px; }
-          .patents-grid { grid-template-columns: repeat(2, 1fr); gap: 16px; }
-        }
-        @media (max-width: 1023px) {
-          .dash-content { padding: 20px 20px 40px !important; }
-          .tn-sep { display: none; } .tn-sub { display: none; }
-          .tn-search input { width: 140px !important; }
-          .stats-grid { grid-template-columns: repeat(2, 1fr); gap: 14px; margin-bottom: 24px; }
-          .patents-grid { grid-template-columns: repeat(2, 1fr); gap: 14px; }
-          .page-hd { flex-direction: column !important; align-items: flex-start !important; gap: 12px !important; }
-          .page-title { font-size: clamp(20px, 4vw, 28px) !important; }
-          .sec-hd { flex-wrap: wrap; gap: 10px; }
-        }
-        @media (max-width: 767px) {
-          .topnav { padding: 0 14px !important; height: 52px !important; }
-          .tn-center { display: none; }
-          .tn-btn--home span { display: none; }
-          .tn-title { font-size: 13px !important; }
-          .dash-content { padding: 16px 16px 40px !important; }
-          .alert { padding: 10px 12px !important; font-size: 13px !important; }
-          .page-hd { flex-direction: column !important; align-items: flex-start !important; gap: 10px !important; margin-bottom: 20px !important; }
-          .page-title { font-size: 22px !important; }
-          .hd-actions { width: 100%; justify-content: flex-end; flex-wrap: wrap; }
-          .stats-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 20px; }
-          .patents-grid { grid-template-columns: 1fr; gap: 12px; }
-          .sec-hd { flex-wrap: wrap; gap: 10px; }
-          .sec-title { font-size: 14px !important; }
-        }
-        @media (max-width: 599px) {
-          .topnav { padding: 0 12px !important; height: 50px !important; }
-          .tn-center { display: none; } .tn-vsep { display: none !important; }
-          .tn-btn--home { display: none !important; } .tn-btn-label { display: none; }
-          .tn-title { font-size: 12px !important; }
-          .tn-btn svg { width: 15px; height: 15px; }
-          .dash-content { padding: 14px 12px 40px !important; }
-          .alert { flex-wrap: wrap; padding: 10px 10px !important; gap: 8px !important; }
-          .alert-body { font-size: 12px !important; flex: 1 1 0; min-width: 0; }
-          .page-hd { flex-direction: column !important; gap: 10px !important; margin-bottom: 18px !important; }
-          .page-eyebrow { font-size: 10px !important; } .page-title { font-size: 20px !important; }
-          .hd-actions { width: 100%; display: flex; gap: 8px; flex-wrap: wrap; }
-          .btn-label { display: none; }
-          .btn-export { padding: 7px 10px !important; min-width: unset !important; }
-          .btn-new { flex: 1; justify-content: center !important; }
-          .stats-grid { grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 18px; }
-          .patents-grid { grid-template-columns: 1fr; gap: 10px; }
-          .sec-hd { flex-direction: column; align-items: flex-start !important; gap: 10px; padding: 12px 0 !important; }
-          .sec-hd-right { align-self: flex-end; }
-          .sec-title { font-size: 13px !important; } .sec-eye { font-size: 9px !important; }
-          .pcard-title { font-size: 14px !important; }
-        }
-        @media (max-width: 379px) {
-          .stats-grid { grid-template-columns: 1fr 1fr; gap: 6px; }
-          .page-title { font-size: 18px !important; }
-          .dash-content { padding: 12px 10px 32px !important; }
-          .topnav { padding: 0 10px !important; }
-        }
-      `}</style>
 
       <ProjectModal
         isOpen={isModalOpen}

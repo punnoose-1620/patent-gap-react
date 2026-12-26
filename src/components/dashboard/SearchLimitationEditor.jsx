@@ -13,79 +13,17 @@ import { patentApi } from '../../api/patentApi';
 // ─── URL validation ───────────────────────────────────────────
 const URL_REGEX = /^(https?:\/\/)?(www\.)?[\w-]+(\.[\w-]+)+(\/[\w\-./?%&=]*)?$/i;
 
-// ─── Shared inline styles ─────────────────────────────────────
-const LABEL_STYLE = {
-  fontFamily: "'Inconsolata', monospace",
-  fontSize: 10,
-  textTransform: 'uppercase',
-  letterSpacing: '0.10em',
-  color: 'var(--ink3)',
-  marginBottom: 6,
-  display: 'block',
-};
+// ─── Shared Tailwind classes ─────────────────────────────────────
+const LABEL_STYLE = 'mb-1.5 block text-sm text-soft';
 
-const wrapStyle = (hasError = false) => ({
-  display: 'flex',
-  flexWrap: 'wrap',
-  gap: 6,
-  alignItems: 'center',
-  minHeight: 38,
-  padding: '6px 10px',
-  border: `1.5px solid ${hasError ? 'var(--red)' : 'var(--rule2)'}`,
-  borderRadius: 6,
-  background: 'var(--bg)',
-  cursor: 'text',
-  transition: 'border-color .15s',
-  boxSizing: 'border-box',
-});
+const wrapStyle = (hasError = false) =>
+  `box-border flex min-h-11 cursor-text flex-wrap items-center gap-1.5 rounded-xl border bg-white px-2.5 py-1.5 transition-colors focus-within:border-gold ${hasError ? 'border-danger' : 'border-edge'}`;
 
-const rawInputStyle = {
-  border: 'none',
-  outline: 'none',
-  fontSize: 12,
-  minWidth: 140,
-  flex: 1,
-  fontFamily: "'Inconsolata', monospace",
-  background: 'transparent',
-  color: 'var(--ink)',
-};
+const rawInputStyle = 'min-w-35 flex-1 border-0 bg-transparent px-1 text-sm text-ink outline-none placeholder:text-soft';
 
-const TAG_BASE = {
-  display: 'inline-flex',
-  alignItems: 'center',
-  gap: 5,
-  padding: '2px 8px',
-  borderRadius: 4,
-  fontFamily: "'Inconsolata', monospace",
-  fontSize: 11,
-  fontWeight: 600,
-  letterSpacing: '0.04em',
-};
+const tagStyle = 'inline-flex min-h-7 items-center gap-1 rounded-full bg-press py-0.5 pr-1.5 pl-3 text-xs text-ink wrap-anywhere';
 
-const tagStyle = {
-  ...TAG_BASE,
-  background: 'var(--acc-soft)',
-  color: 'var(--accent)',
-};
-
-const urlTagStyle = {
-  ...TAG_BASE,
-  background: 'rgba(15,110,86,0.10)',
-  color: '#0f6e56',
-};
-
-const tagXStyle = {
-  background: 'none',
-  border: 'none',
-  cursor: 'pointer',
-  color: 'inherit',
-  opacity: 0.65,
-  fontSize: 14,
-  lineHeight: 1,
-  padding: '0 1px',
-  display: 'flex',
-  alignItems: 'center',
-};
+const tagXStyle = 'flex size-6 items-center justify-center rounded-full text-sm leading-none text-soft hover:bg-white hover:text-ink';
 // ─── Generic alphanumeric tag input ──────────────────────────
 const ALPHANUMERIC_REGEX = /^[a-zA-Z0-9\s\-_.&]+$/;
 
@@ -125,15 +63,13 @@ const TagInput = ({ tags, onAdd, onRemove, placeholder }) => {
 
 
   return (
-    <div style={wrapStyle(!!tagError)} onClick={() => inputRef.current?.focus()}>
+    <div className={wrapStyle(!!tagError)} onClick={() => inputRef.current?.focus()}>
       {tags.map((v, i) => (
-        <span key={i} style={tagStyle}>
+        <span key={i} className={tagStyle}>
           {v}
           <button
-            style={tagXStyle}
+            className={tagXStyle}
             onClick={e => { e.stopPropagation(); onRemove(i); }}
-            onMouseEnter={e => e.currentTarget.style.opacity = '1'}
-            onMouseLeave={e => e.currentTarget.style.opacity = '0.65'}
           >×</button>
         </span>
       ))}
@@ -158,10 +94,10 @@ const TagInput = ({ tags, onAdd, onRemove, placeholder }) => {
         onBlur={commit}
         placeholder={tags.length ? '' : placeholder}
         autoComplete="off"
-        style={rawInputStyle}
+        className={rawInputStyle}
       />
       {tagError && (
-        <p style={{ width: '100%', fontSize: 11, color: 'var(--red)', margin: '4px 0 0', fontFamily: "'Inconsolata', monospace" }}>
+        <p className="w-full text-xs text-danger mt-1">
           ✗ {tagError}
         </p>
       )}
@@ -200,15 +136,13 @@ const UrlTagInput = ({ tags, onAdd, onRemove }) => {
 
   return (
     <>
-      <div style={wrapStyle(!!urlError)} onClick={() => inputRef.current?.focus()}>
+      <div className={wrapStyle(!!urlError)} onClick={() => inputRef.current?.focus()}>
         {tags.map((v, i) => (
-          <span key={i} style={urlTagStyle}>
+          <span key={i} className={tagStyle}>
             {v}
             <button
-              style={tagXStyle}
+              className={tagXStyle}
               onClick={e => { e.stopPropagation(); onRemove(i); }}
-              onMouseEnter={e => e.currentTarget.style.opacity = '1'}
-              onMouseLeave={e => e.currentTarget.style.opacity = '0.65'}
             >×</button>
           </span>
         ))}
@@ -231,15 +165,15 @@ const UrlTagInput = ({ tags, onAdd, onRemove }) => {
           onBlur={commit}
           placeholder={tags.length ? '' : 'www.example.org — press Enter or comma'}
           autoComplete="off"
-          style={rawInputStyle}
+          className={rawInputStyle}
         />
       </div>
 
       {urlError
-        ? <p style={{ fontSize: 11, color: 'var(--red)', margin: '5px 0 0', fontFamily: "'Inconsolata', monospace" }}>
+        ? <p className="text-xs text-danger mt-1.25">
             ✗ {urlError}
           </p>
-        : <p style={{ fontSize: 10, color: 'var(--ink3)', margin: '5px 0 0', fontFamily: "'Inconsolata', monospace", textTransform: 'uppercase', letterSpacing: '0.06em' }}>
+        : <p className="text-xs text-soft mt-1.25">
             Accepts www.domain.tld · https://domain.tld · domain.tld
           </p>
       }
@@ -249,8 +183,8 @@ const UrlTagInput = ({ tags, onAdd, onRemove }) => {
 
 // ─── Field wrapper ────────────────────────────────────────────
 const Field = ({ label, children }) => (
-  <div style={{ marginBottom: 16 }}>
-    <span style={LABEL_STYLE}>{label}</span>
+  <div className="mb-4">
+    <span className={LABEL_STYLE}>{label}</span>
     {children}
   </div>
 );
@@ -348,25 +282,21 @@ const SearchLimitationEditor = ({ caseId, initialData, allKeywords = [], onSave 
       </Field>
 
       {saveError && (
-        <p style={{ fontSize: 12, color: 'var(--red)', margin: '0 0 10px', fontFamily: "'Inconsolata', monospace" }}>
+        <p className="text-xs text-danger mb-2.5">
           ✗ {saveError}
         </p>
       )}
 
       {/* ── Action row ── */}
-      <div style={{
-        display: 'flex', gap: 8, alignItems: 'center',
-        paddingTop: 14, borderTop: '1px solid var(--rule2)',
-      }}>
+      <div className="flex gap-2 items-center pt-3.5 border-t border-t-line">
         <button
           onClick={handleSave}
           disabled={saving}
-          className="btn-new"
-          style={{ opacity: saving ? 0.7 : 1, display: 'flex', alignItems: 'center', gap: 6 }}
+          className={`btn-new ${saving ? 'opacity-70' : 'opacity-100'}`}
         >
           {saving ? (
             <>
-              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" style={{ animation: 'spin 1s linear infinite' }}>
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" className="animate-spin">
                 <path d="M21 12a9 9 0 1 1-6.219-8.56"/>
               </svg>
               Saving…
@@ -384,18 +314,14 @@ const SearchLimitationEditor = ({ caseId, initialData, allKeywords = [], onSave 
         <button
           onClick={handleCancel}
           disabled={saving}
-          className="btn-export"
-          style={{ opacity: saving ? 0.5 : 1 }}
+          className={`btn-export ${saving ? 'opacity-50' : 'opacity-100'}`}
         >
           Cancel
         </button>
 
 
         {saved && (
-          <span style={{
-            fontFamily: "'Inconsolata', monospace", fontSize: 11,
-            color: 'var(--accent)', display: 'flex', alignItems: 'center', gap: 4,
-          }}>
+          <span className="text-xs text-navy flex items-center gap-1">
             <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
               <polyline points="20 6 9 17 4 12"/>
             </svg>

@@ -340,6 +340,20 @@ batchUploadFile: async (formData) => {
     }
   },
 
+  // Starts the analysis for every patent in a folder, on the backend.
+  // folderId: the folder's _id, or the literal "unsorted" for patents in no folder.
+  startPortfolioAnalysis: async (folderId) => {
+    try {
+      const { data } = await axiosInstance.post(
+        `/portfolio-analysis/${encodeURIComponent(folderId)}`
+      );
+      console.log('📁 Portfolio analysis response:', data);
+      return data;
+    } catch (error) {
+      apiError(error, 'Failed to start portfolio analysis');
+    }
+  },
+
   updateCase: async (caseId, updateData) => {
 
     try {

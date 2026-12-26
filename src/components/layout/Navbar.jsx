@@ -66,9 +66,9 @@ const doLogout = async () => {
         <Link to="/" className="nav-brand">
           <div className="nav-glyph">
             <img
-              src="logo.png"
+              src="/logo-white.png"
               alt="Patent Gap AI"
-              className="w-5.5 h-5.5 object-contain block"
+              className="block size-12 object-contain max-sm:size-10"
             />
           </div>
           <span className="nav-wordmark">Patent Gap AI</span>
@@ -78,17 +78,17 @@ const doLogout = async () => {
           {isHome ? (
             <>
               <li><a href="#opportunity">Opportunity</a></li>
-              <li><a href="#how-it-works">How It Works</a></li>
+              <li><a href="#how-it-works">How it works</a></li>
               <li><a href="#attorneys">Attorneys</a></li>
-              <li><a href="#early-access">Early Access</a></li>
+              <li><a href="#platform">Platform</a></li>
                <li><a href="#testimonials">Testimonials</a></li>
             </>
           ) : (
             <>
               <li><Link to="/#opportunity">Opportunity</Link></li>
-              <li><Link to="/#how-it-works">How It Works</Link></li>
+              <li><Link to="/#how-it-works">How it works</Link></li>
               <li><Link to="/#attorneys">Attorneys</Link></li>
-              <li><Link to="/#early-access">Early Access</Link></li>
+              <li><Link to="/#platform">Platform</Link></li>
                <li><a href="#testimonials">Testimonials</a></li>
             </>
           )}
@@ -111,14 +111,14 @@ const doLogout = async () => {
                 Profile
               </Link>
               <button className="nav-btn-dark" onClick={doLogout}>
-                Logout
+                Log out
               </button>
             </>
           ) : (
             <>
-              <Link to="/login" className="nav-btn-login">Login</Link>
-              <Link to="/contact" className="nav-btn-ghost">Contact Us</Link>
-              <Link to="/request-demo" className="nav-btn-dark">Request Demo</Link>
+              <Link to="/login" className="nav-btn-login">Sign in</Link>
+              <Link to="/contact" className="nav-btn-ghost">Contact us</Link>
+              <Link to="/request-demo" className="nav-btn-dark">Request demo</Link>
             </>
           )}
         </div>
@@ -141,17 +141,17 @@ const doLogout = async () => {
         {isHome ? (
           <>
             <a href="#opportunity"  className="mob-link" onClick={() => setMenuOpen(false)}>Opportunity</a>
-            <a href="#how-it-works" className="mob-link" onClick={() => setMenuOpen(false)}>How It Works</a>
+            <a href="#how-it-works" className="mob-link" onClick={() => setMenuOpen(false)}>How it works</a>
             <a href="#attorneys"    className="mob-link" onClick={() => setMenuOpen(false)}>Attorneys</a>
-            <a href="#early-access" className="mob-link" onClick={() => setMenuOpen(false)}>Early Access</a>
+            <a href="#platform"     className="mob-link" onClick={() => setMenuOpen(false)}>Platform</a>
             <a href="#testimonials" className="mob-link" onClick={() => setMenuOpen(false)}>Testimonials</a>
           </>
         ) : (
           <>
             <Link to="/#opportunity"  className="mob-link">Opportunity</Link>
-            <Link to="/#how-it-works" className="mob-link">How It Works</Link>
+            <Link to="/#how-it-works" className="mob-link">How it works</Link>
             <Link to="/#attorneys"    className="mob-link">Attorneys</Link>
-            <Link to="/#early-access" className="mob-link">Early Access</Link>
+            <Link to="/#platform"     className="mob-link">Platform</Link>
             <Link to="/#testimonials" className="mob-link">Testimonials</Link>
           </>
         )}
@@ -166,14 +166,14 @@ const doLogout = async () => {
                 Profile
               </Link>
               <button className="mob-cta" onClick={doLogout}>
-                Logout
+                Log out
               </button>
             </>
           ) : (
             <>
-              <Link to="/login"        className="mob-ghost" onClick={() => setMenuOpen(false)}>Login</Link>
-              <Link to="/contact"      className="mob-ghost" onClick={() => setMenuOpen(false)}>Contact Us</Link>
-              <Link to="/request-demo" className="mob-cta"   onClick={() => setMenuOpen(false)}>Request Demo</Link>
+              <Link to="/login"        className="mob-ghost" onClick={() => setMenuOpen(false)}>Sign in</Link>
+              <Link to="/contact"      className="mob-ghost" onClick={() => setMenuOpen(false)}>Contact us</Link>
+              <Link to="/request-demo" className="mob-cta"   onClick={() => setMenuOpen(false)}>Request demo</Link>
             </>
           )}
         </div>

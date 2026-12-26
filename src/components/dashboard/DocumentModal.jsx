@@ -51,7 +51,7 @@ const PdfViewer = ({ objectUrl, fileName }) => {
         </div>
       </div>
 
-      <div className="dm-pdf-frame-wrap" style={{ overflow: 'auto', flex: 1 }}>
+      <div className="dm-pdf-frame-wrap overflow-auto flex-1">
         {loading && (
           <div className="dm-center-msg">
             <div className="dm-spinner" />
@@ -63,16 +63,7 @@ const PdfViewer = ({ objectUrl, fileName }) => {
           src={objectUrl}
           title={fileName}
           onLoad={() => setLoading(false)}
-          style={{
-            width:     `${100 * zoom}%`,
-            minWidth:  '100%',
-            height:    '100%',
-            border:    'none',
-            transform: `rotate(${rotate}deg)`,
-            transformOrigin: 'top center',
-            display:   loading ? 'none' : 'block',
-            transition: 'transform 0.25s ease',
-          }}
+          className="min-w-full h-full border-0 origin-top hidden transition-transform" style={{ width:     `${100 * zoom}%`, transform: `rotate(${rotate}deg)` }}
         />
       </div>
     </div>
@@ -115,13 +106,7 @@ const ImageViewer = ({ objectUrl, fileName }) => {
         <img
           src={objectUrl}
           alt={fileName}
-          style={{
-            transform: `scale(${zoom}) rotate(${rotate}deg)`,
-            transition: 'transform 0.25s ease',
-            maxWidth: '100%',
-            maxHeight: '100%',
-            objectFit: 'contain',
-          }}
+          className="transition-transform max-w-full max-h-full object-contain" style={{ transform: `scale(${zoom}) rotate(${rotate}deg)` }}
         />
       </div>
     </div>
@@ -132,10 +117,10 @@ const ImageViewer = ({ objectUrl, fileName }) => {
 const UnknownViewer = ({ fileName, objectUrl, onDownload }) => (
   <div className="dm-center-msg dm-unknown-wrap">
     <div className="dm-unknown-icon">
-      <FileText size={44} color="var(--accent)" strokeWidth={1.2} />
+      <FileText size={44} color="var(--color-navy)" strokeWidth={1.2} />
     </div>
     <p className="dm-unknown-name">{fileName}</p>
-    <p className="dm-mono dm-muted" style={{ marginBottom: 20 }}>
+    <p className="dm-mono dm-muted mb-5">
       Preview not available for this file type.
     </p>
     <button className="btn-new" onClick={onDownload}>
@@ -265,13 +250,13 @@ const DocumentModal = ({ doc, index, total, onClose, onNext, onPrev, fetchBlob }
       return (
         <div className="dm-center-msg">
           <div className="dm-error-icon">
-            <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="var(--red)" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round">
+            <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="var(--color-danger)" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round">
               <circle cx="12" cy="12" r="10"/>
               <line x1="12" y1="8" x2="12" y2="12"/>
               <line x1="12" y1="16" x2="12.01" y2="16"/>
             </svg>
           </div>
-          <p className="dm-mono dm-muted" style={{ color: 'var(--red)', marginBottom: 16 }}>{error}</p>
+          <p className="dm-mono dm-muted text-danger mb-4">{error}</p>
           <button className="btn-export" onClick={() => window.open(url, '_blank')}>
             <ExternalLink size={13} /> Open Original URL
           </button>
@@ -385,380 +370,6 @@ const DocumentModal = ({ doc, index, total, onClose, onNext, onPrev, fetchBlob }
         )}
       </div>
 
-      <style>{`
-        .dm-backdrop {
-          position: fixed; inset: 0;
-          background: rgba(10, 10, 8, 0.62);
-          backdrop-filter: blur(6px);
-          -webkit-backdrop-filter: blur(6px);
-          z-index: 1100;
-          animation: dm-fade-in 0.18s ease;
-        }
-
-        .dm-shell {
-          position: fixed;
-          inset: 0;
-          margin: auto;
-          top: 5vh; left: 50%; right: auto; bottom: 5vh;
-          transform: translateX(-50%);
-          width: min(92vw, 1040px);
-          max-height: 90vh;
-          background: var(--surf, #fafaf7);
-          border-radius: 14px;
-          border: 1px solid rgba(255,255,255,0.6);
-          box-shadow:
-            0 32px 80px rgba(0,0,0,0.22),
-            0 8px 24px rgba(0,0,0,0.14),
-            inset 0 1px 0 rgba(255,255,255,0.8);
-          display: flex;
-          flex-direction: column;
-          overflow: hidden;
-          z-index: 1101;
-          outline: none;
-          animation: dm-slide-in 0.22s cubic-bezier(0.16, 1, 0.3, 1);
-        }
-
-        @keyframes dm-fade-in  { from { opacity: 0 } to { opacity: 1 } }
-        @keyframes dm-slide-in {
-          from { opacity: 0; transform: translateX(-50%) translateY(18px) scale(0.97); }
-          to   { opacity: 1; transform: translateX(-50%) translateY(0)    scale(1); }
-        }
-
-        .dm-header {
-          display: flex;
-          align-items: center;
-          justify-content: space-between;
-          gap: 12px;
-          padding: 14px 20px;
-          border-bottom: 1px solid var(--rule2, rgba(0,0,0,0.07));
-          background: var(--surf2, rgba(248,248,244,0.9));
-          flex-shrink: 0;
-        }
-        .dm-header-left {
-          display: flex;
-          align-items: center;
-          gap: 12px;
-          min-width: 0;
-          flex: 1;
-        }
-        .dm-header-meta {
-          display: flex;
-          flex-direction: column;
-          gap: 2px;
-          min-width: 0;
-        }
-        .dm-header-title {
-          font-size: 13.5px;
-          font-weight: 600;
-          color: var(--ink, #1a1a16);
-          white-space: nowrap;
-          overflow: hidden;
-          text-overflow: ellipsis;
-        }
-        .dm-header-sub {
-          display: flex;
-          align-items: center;
-          gap: 10px;
-          flex-wrap: wrap;
-        }
-        .dm-header-right {
-          display: flex;
-          align-items: center;
-          gap: 6px;
-          flex-shrink: 0;
-        }
-
-        .dm-ext-badge {
-          font-family: 'Inconsolata', monospace;
-          font-size: 9px;
-          font-weight: 700;
-          text-transform: uppercase;
-          letter-spacing: 0.10em;
-          padding: 2px 7px;
-          border-radius: 4px;
-          background: var(--acc-soft, rgba(34,197,94,0.10));
-          color: var(--accent, #16a34a);
-          border: 1px solid var(--acc-border, rgba(34,197,94,0.20));
-          flex-shrink: 0;
-        }
-        .dm-ext-badge--lg {
-          font-size: 11px;
-          padding: 3px 9px;
-        }
-
-        .dm-action-btn {
-          display: inline-flex;
-          align-items: center;
-          gap: 5px;
-          padding: 6px 11px;
-          border-radius: 6px;
-          border: 1px solid var(--rule2, rgba(0,0,0,0.10));
-          background: transparent;
-          font-family: 'Inconsolata', monospace;
-          font-size: 11px;
-          font-weight: 600;
-          text-transform: uppercase;
-          letter-spacing: 0.07em;
-          color: var(--ink3, #8a8a78);
-          cursor: pointer;
-          transition: all 0.15s;
-        }
-        .dm-action-btn:hover {
-          background: var(--surf2, rgba(248,248,244,0.9));
-          border-color: var(--accent, #16a34a);
-          color: var(--accent, #16a34a);
-        }
-
-        .dm-close-btn {
-          display: inline-flex;
-          align-items: center;
-          justify-content: center;
-          width: 32px; height: 32px;
-          border-radius: 7px;
-          border: 1px solid var(--rule2, rgba(0,0,0,0.10));
-          background: transparent;
-          color: var(--ink3, #8a8a78);
-          cursor: pointer;
-          transition: all 0.15s;
-          margin-left: 4px;
-        }
-        .dm-close-btn:hover {
-          background: var(--red-soft, rgba(185,28,28,0.08));
-          border-color: rgba(185,28,28,0.22);
-          color: var(--red, #b91c1c);
-        }
-
-        .dm-body {
-          flex: 1;
-          overflow: hidden;
-          display: flex;
-          flex-direction: column;
-          background: var(--bg, #f5f5f0);
-          min-height: 0;
-        }
-
-        .dm-pdf-wrap {
-          display: flex;
-          flex-direction: column;
-          height: 100%;
-          overflow: hidden;
-        }
-        .dm-pdf-toolbar {
-          display: flex;
-          align-items: center;
-          justify-content: space-between;
-          padding: 8px 16px;
-          background: var(--surf2, rgba(248,248,244,0.9));
-          border-bottom: 1px solid var(--rule2, rgba(0,0,0,0.07));
-          gap: 12px;
-          flex-shrink: 0;
-        }
-        .dm-pdf-toolbar-left { min-width: 0; flex: 1; }
-        .dm-pdf-controls {
-          display: flex;
-          align-items: center;
-          gap: 4px;
-          flex-shrink: 0;
-        }
-        .dm-pdf-frame-wrap {
-          flex: 1;
-          overflow: auto;
-          min-height: 0;
-        }
-
-        .dm-img-wrap {
-          display: flex;
-          flex-direction: column;
-          height: 100%;
-        }
-        .dm-img-frame {
-          flex: 1;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          overflow: auto;
-          padding: 24px;
-        }
-
-        .dm-text-wrap {
-          display: flex;
-          flex-direction: column;
-          height: 100%;
-          overflow: hidden;
-        }
-        .dm-text-header {
-          display: flex;
-          align-items: center;
-          gap: 10px;
-          padding: 8px 16px;
-          background: var(--surf2, rgba(248,248,244,0.9));
-          border-bottom: 1px solid var(--rule2, rgba(0,0,0,0.07));
-          flex-shrink: 0;
-        }
-        .dm-text-content {
-          flex: 1;
-          overflow: auto;
-          margin: 0;
-          padding: 20px 24px;
-          font-family: 'Inconsolata', monospace;
-          font-size: 12.5px;
-          line-height: 1.75;
-          color: var(--ink2, #3a3a30);
-          background: var(--bg, #f5f5f0);
-          white-space: pre-wrap;
-          word-break: break-word;
-          tab-size: 2;
-        }
-
-        .dm-ctrl-btn {
-          display: inline-flex;
-          align-items: center;
-          justify-content: center;
-          width: 28px; height: 28px;
-          border-radius: 5px;
-          border: 1px solid var(--rule2, rgba(0,0,0,0.10));
-          background: transparent;
-          color: var(--ink3, #8a8a78);
-          cursor: pointer;
-          transition: all 0.15s;
-        }
-        .dm-ctrl-btn:hover {
-          background: var(--acc-soft, rgba(34,197,94,0.10));
-          border-color: var(--accent, #16a34a);
-          color: var(--accent, #16a34a);
-        }
-
-        .dm-mono {
-          font-family: 'Inconsolata', monospace;
-          font-size: 10px;
-          text-transform: uppercase;
-          letter-spacing: 0.08em;
-        }
-        .dm-muted   { color: var(--ink3, #8a8a78); }
-        .dm-filename {
-          font-size: 11px;
-          color: var(--ink2, #3a3a30);
-          white-space: nowrap;
-          overflow: hidden;
-          text-overflow: ellipsis;
-          max-width: 260px;
-          display: block;
-        }
-        .dm-zoom-label {
-          font-size: 11px;
-          color: var(--ink3, #8a8a78);
-          min-width: 38px;
-          text-align: center;
-        }
-        .dm-vsep {
-          width: 1px;
-          height: 16px;
-          background: var(--rule2, rgba(0,0,0,0.10));
-          margin: 0 2px;
-        }
-
-        .dm-center-msg {
-          display: flex;
-          flex-direction: column;
-          align-items: center;
-          justify-content: center;
-          gap: 12px;
-          flex: 1;
-          padding: 40px 24px;
-          text-align: center;
-        }
-        .dm-unknown-wrap { gap: 8px; }
-        .dm-unknown-icon {
-          width: 72px; height: 72px;
-          border-radius: 16px;
-          background: var(--acc-soft, rgba(34,197,94,0.10));
-          display: flex; align-items: center; justify-content: center;
-          margin-bottom: 4px;
-        }
-        .dm-unknown-name {
-          font-size: 14px; font-weight: 600;
-          color: var(--ink, #1a1a16);
-          margin: 0;
-        }
-        .dm-error-icon { margin-bottom: 4px; }
-
-        .dm-spinner {
-          width: 34px; height: 34px;
-          border: 3px solid var(--rule2, rgba(0,0,0,0.10));
-          border-top-color: var(--accent, #16a34a);
-          border-radius: 50%;
-          animation: dm-spin 0.85s linear infinite;
-        }
-        @keyframes dm-spin { to { transform: rotate(360deg); } }
-
-        .dm-footer {
-          display: flex;
-          align-items: center;
-          justify-content: space-between;
-          padding: 10px 20px;
-          border-top: 1px solid var(--rule2, rgba(0,0,0,0.07));
-          background: var(--surf2, rgba(248,248,244,0.9));
-          flex-shrink: 0;
-          gap: 12px;
-        }
-        .dm-nav-btn {
-          display: inline-flex;
-          align-items: center;
-          gap: 5px;
-          padding: 6px 12px;
-          border-radius: 6px;
-          border: 1px solid var(--rule2, rgba(0,0,0,0.10));
-          background: transparent;
-          font-family: 'Inconsolata', monospace;
-          font-size: 11px;
-          font-weight: 600;
-          text-transform: uppercase;
-          letter-spacing: 0.07em;
-          color: var(--ink3, #8a8a78);
-          cursor: pointer;
-          transition: all 0.15s;
-        }
-        .dm-nav-btn:hover:not(:disabled) {
-          background: var(--surf, #fafaf7);
-          border-color: var(--accent, #16a34a);
-          color: var(--accent, #16a34a);
-        }
-        .dm-nav-btn:disabled {
-          opacity: 0.35;
-          cursor: not-allowed;
-        }
-
-        .dm-page-dots {
-          display: flex;
-          align-items: center;
-          gap: 6px;
-        }
-        .dm-page-dot {
-          width: 6px; height: 6px;
-          border-radius: 50%;
-          background: var(--rule2, rgba(0,0,0,0.15));
-          transition: all 0.2s;
-          cursor: default;
-        }
-        .dm-page-dot.active {
-          background: var(--accent, #16a34a);
-          width: 18px;
-          border-radius: 3px;
-        }
-
-        @media (max-width: 640px) {
-          .dm-shell {
-            top: 0; left: 0; right: 0; bottom: 0;
-            width: 100%;
-            max-height: 100%;
-            border-radius: 0;
-            transform: none;
-          }
-          .dm-action-label { display: none; }
-          .dm-filename { max-width: 140px; }
-          .dm-header-sub { gap: 6px; }
-        }
-      `}</style>
     </>
   );
 };

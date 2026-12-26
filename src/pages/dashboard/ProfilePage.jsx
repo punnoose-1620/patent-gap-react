@@ -247,10 +247,10 @@ export default function ProfilePage() {
         <div className="dash-content">
 
           {/* ── Page Header ── */}
-          <div className="page-hd" style={{ marginBottom: 28 }}>
+          <div className="page-hd">
             <div>
               <div className="page-eyebrow">Settings</div>
-              <h1 className="page-title">My <em>Profile</em></h1>
+              <h1 className="page-title">My profile</h1>
             </div>
           </div>
 
@@ -263,14 +263,14 @@ export default function ProfilePage() {
               <div className="prof-avatar">
                   <span className="prof-initials">
                     {photoPreview
-                      ? <img src={photoPreview} style={{ width: '100%', height: '100%', borderRadius: '50%', objectFit: 'cover' }} />
+                      ? <img src={photoPreview} className="w-full h-full rounded-full object-cover" />
                       : initials}
                   </span>
                   <input
                     id="avatar-upload"
                     type="file"
                     accept="image/*"
-                    style={{ display: 'none' }}
+                    className="hidden"
                     onChange={(e) => {
                       const file = e.target.files[0];
                       if (!file) return;
@@ -330,7 +330,7 @@ export default function ProfilePage() {
                 <div className="prof-nav-sep" />
                 <button className="prof-nav-item prof-nav-danger" onClick={() => logout()}>
                   <span className="prof-nav-ico"><LogOut size={14} /></span>
-                  Sign Out
+                  Sign out
                 </button>
               </nav>
             </aside>
@@ -347,17 +347,17 @@ export default function ProfilePage() {
                     <div className="prof-panel-ico"><User size={14} /></div>
                     <div>
                       <div className="prof-panel-eye">Personal Information</div>
-                      <div className="prof-panel-title">Account Details</div>
+                      <div className="prof-panel-title">Account details</div>
                     </div>
                   </div>
 
                   <form onSubmit={handleProfileSave}>
 
                     {/* ── Personal section ── */}
-                    <div className="prof-section-hd" style={{ marginBottom: 12 }}>
+                    <div className="prof-section-hd mb-3">
                       <User size={13} /> Personal
                     </div>
-                    <div className="prof-form-grid" style={{ marginBottom: 28 }}>
+                    <div className="prof-form-grid">
 
                       {/* Title */}
                       <div className="form-group">
@@ -390,17 +390,16 @@ export default function ProfilePage() {
                       {/* Email */}
                       <div className="form-group prof-form-full">
                         <label className="form-label">Work Email</label>
-                        <div style={{ position: 'relative' }}>
+                        <div className="relative">
                           <input
-                            className="form-input"
+                            className="form-input pl-10"
                             name="email"
                             type="email"
                             value={profile.email}
                             onChange={handleProfileChange}
                             placeholder="jane@firm.com"
-                            style={{ paddingLeft: 36 }}
                           />
-                          <Mail size={13} style={{ position: 'absolute', left: 12, top: '50%', transform: 'translateY(-50%)', color: 'var(--ink3)' }} />
+                          <Mail size={13} className="absolute left-4 top-1/2 -translate-y-1/2 text-soft" />
                         </div>
                       </div>
 
@@ -419,51 +418,49 @@ export default function ProfilePage() {
                       {/* Company */}
                       <div className="form-group">
                         <label className="form-label">Company / Firm</label>
-                        <div style={{ position: 'relative' }}>
+                        <div className="relative">
                           <input
-                            className="form-input"
+                            className="form-input pl-10"
                             name="company"
                             value={profile.company}
                             onChange={handleProfileChange}
                             placeholder="Your firm name"
-                            style={{ paddingLeft: 36 }}
                           />
-                          <Building2 size={13} style={{ position: 'absolute', left: 12, top: '50%', transform: 'translateY(-50%)', color: 'var(--ink3)' }} />
+                          <Building2 size={13} className="absolute left-4 top-1/2 -translate-y-1/2 text-soft" />
                         </div>
                       </div>
 
                       {/* Phone */}
                       <div className="form-group">
                         <label className="form-label">
-                          Phone <span style={{ color: 'var(--ink3)', fontWeight: 400 }}>(optional)</span>
+                          Phone <span className="text-soft font-normal">(optional)</span>
                         </label>
-                        <div style={{ position: 'relative' }}>
+                        <div className="relative">
                           <input
-                            className="form-input"
+                            className="form-input pl-10"
                             name="phone"
                             type="tel"
                             value={profile.phone}
                             onChange={handleProfileChange}
                             placeholder="+1 (555) 000-0000"
-                            style={{ paddingLeft: 36 }}
                           />
-                          <Phone size={13} style={{ position: 'absolute', left: 12, top: '50%', transform: 'translateY(-50%)', color: 'var(--ink3)' }} />
+                          <Phone size={13} className="absolute left-4 top-1/2 -translate-y-1/2 text-soft" />
                         </div>
                       </div>
                     </div>
 
                     {/* ── Address section ── */}
-                    <div className="prof-section-hd" style={{ marginBottom: 12 }}>
+                    <div className="prof-section-hd mb-3">
                       <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                         <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/>
                         <circle cx="12" cy="10" r="3"/>
                       </svg>
                       Address&nbsp;
-                      <span style={{ color: 'var(--ink3)', fontWeight: 400, textTransform: 'none', letterSpacing: 0, fontSize: 11 }}>
+                      <span className="text-soft text-sm font-normal">
                         (optional)
                       </span>
                     </div>
-                    <div className="prof-form-grid" style={{ marginBottom: 24 }}>
+                    <div className="prof-form-grid mb-6">
 
                       <div className="form-group prof-form-full">
                         <label className="form-label">Address Line 1</label>
@@ -478,7 +475,7 @@ export default function ProfilePage() {
 
                       <div className="form-group prof-form-full">
                         <label className="form-label">
-                          Address Line 2 <span style={{ color: 'var(--ink3)', fontWeight: 400 }}>(optional)</span>
+                          Address Line 2 <span className="text-soft font-normal">(optional)</span>
                         </label>
                         <input
                           className="form-input"
@@ -548,7 +545,7 @@ export default function ProfilePage() {
                         {profileSaving ? (
                           <>
                             Saving...
-                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" style={{ animation: 'spin 1s linear infinite' }}>
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" className="animate-spin">
                               <path d="M21 12a9 9 0 1 1-6.219-8.56"/>
                             </svg>
                           </>
@@ -573,7 +570,7 @@ export default function ProfilePage() {
                     <div className="prof-panel-ico"><Shield size={14} /></div>
                     <div>
                       <div className="prof-panel-eye">Access Control</div>
-                      <div className="prof-panel-title">Security Settings</div>
+                      <div className="prof-panel-title">Security settings</div>
                     </div>
                   </div>
 
@@ -585,7 +582,7 @@ export default function ProfilePage() {
 
                     {pwError && (
                       <div className="prof-error">
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--red)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--color-danger)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                           <circle cx="12" cy="12" r="10"/>
                           <line x1="12" y1="8"  x2="12" y2="12"/>
                           <line x1="12" y1="16" x2="12.01" y2="16"/>
@@ -595,7 +592,7 @@ export default function ProfilePage() {
                     )}
 
                     <form onSubmit={handlePasswordSave}>
-                      <div className="prof-form-grid" style={{ maxWidth: 480 }}>
+                      <div className="prof-form-grid max-w-120">
                         {[
                           { key: 'current', label: 'Current Password',    placeholder: '••••••••' },
                           { key: 'next',    label: 'New Password',         placeholder: 'Min. 8 characters' },
@@ -603,20 +600,19 @@ export default function ProfilePage() {
                         ].map(({ key, label, placeholder }) => (
                           <div key={key} className="form-group prof-form-full">
                             <label className="form-label">{label}</label>
-                            <div style={{ position: 'relative' }}>
+                            <div className="relative">
                               <input
-                                className="form-input"
+                                className="form-input pr-10"
                                 type={showPw[key] ? 'text' : 'password'}
                                 value={passwords[key]}
                                 onChange={(e) => setPasswords((p) => ({ ...p, [key]: e.target.value }))}
                                 placeholder={placeholder}
                                 required
-                                style={{ paddingRight: 40 }}
                               />
                               <button
                                 type="button"
                                 onClick={() => setShowPw((s) => ({ ...s, [key]: !s[key] }))}
-                                style={{ position: 'absolute', right: 12, top: '50%', transform: 'translateY(-50%)', background: 'none', border: 'none', cursor: 'pointer', color: 'var(--ink3)', padding: 0, display: 'flex' }}
+                                className="absolute right-3 top-1/2 -translate-y-1/2 bg-transparent border-0 cursor-pointer text-soft p-0 flex"
                               >
                                 {showPw[key] ? <EyeOff size={15} /> : <Eye size={15} />}
                               </button>
@@ -638,7 +634,7 @@ export default function ProfilePage() {
                           {pwSaving ? (
                             <>
                               Updating...
-                              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" style={{ animation: 'spin 1s linear infinite' }}>
+                              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" className="animate-spin">
                                 <path d="M21 12a9 9 0 1 1-6.219-8.56"/>
                               </svg>
                             </>
@@ -653,7 +649,7 @@ export default function ProfilePage() {
                   </div>
 
                   {/* Session info */}
-                  <div className="prof-section" style={{ marginTop: 32 }}>
+                  <div className="prof-section mt-8">
                     <div className="prof-section-hd">
                       <Shield size={13} /> Session & Access
                     </div>
@@ -676,8 +672,8 @@ export default function ProfilePage() {
                   </div>
 
                   {/* Danger zone */}
-                  <div className="prof-section prof-danger-section" style={{ marginTop: 32 }}>
-                    <div className="prof-section-hd" style={{ color: 'var(--red)' }}>
+                  <div className="prof-section prof-danger-section mt-8">
+                    <div className="prof-section-hd text-danger">
                       <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                         <path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
                         <line x1="12" y1="9"  x2="12" y2="13"/>
@@ -685,7 +681,7 @@ export default function ProfilePage() {
                       </svg>
                       Danger Zone
                     </div>
-                    <p style={{ fontSize: 13, color: 'var(--ink3)', marginBottom: 14, lineHeight: 1.6 }}>
+                    <p className="text-sm text-soft mb-3.5 leading-[1.6]">
                       Permanently delete your account and all associated patent data. This action cannot be undone.
                     </p>
                     <button className="prof-danger-btn">Delete Account</button>
@@ -708,7 +704,7 @@ export default function ProfilePage() {
 
                   <div className="prof-notif-list">
                     {[
-                      { key: 'highRisk',     title: 'High Risk Findings',  desc: 'Immediate alerts when high-risk infringement signals are detected.' },
+                      { key: 'highRisk',     title: 'High Similarity Findings',  desc: 'Immediate alerts when high-similarity infringement signals are detected.' },
                       { key: 'weeklyReport', title: 'Weekly Report',        desc: 'Receive a summary of your portfolio activity every Monday.' },
                       { key: 'newMatches',   title: 'New Matches',          desc: 'Notify me when new patent matches are found for any monitored patent.' },
                       { key: 'systemAlerts', title: 'System Alerts',        desc: 'Maintenance windows, updates, and platform announcements.' },
@@ -731,7 +727,7 @@ export default function ProfilePage() {
                     ))}
                   </div>
 
-                  <div className="prof-form-actions" style={{ marginTop: 28 }}>
+                  <div className="prof-form-actions mt-7">
                     <button className="btn-green prof-save-btn">
                       <Save size={14} /> Save Preferences
                     </button>
@@ -744,342 +740,6 @@ export default function ProfilePage() {
         </div>
       </main>
 
-      <style>{`
-        @keyframes spin {
-          from { transform: rotate(0deg); }
-          to   { transform: rotate(360deg); }
-        }
-        @keyframes fadeInUp {
-          from { opacity: 0; transform: translateY(16px); }
-          to   { opacity: 1; transform: translateY(0); }
-        }
-
-        .tn-sep       { display: block; }
-        .tn-sub       { display: block; }
-        .tn-btn-label { display: inline; }
-        .tn-btn--home span { display: inline; }
-
-        /* ════════════════════
-           PROFILE LAYOUT
-        ════════════════════ */
-        .prof-layout {
-          display: grid;
-          grid-template-columns: 260px 1fr;
-          gap: 24px;
-          align-items: start;
-          animation: fadeInUp 0.45s ease-out both;
-        }
-
-        .prof-aside {
-          background: var(--surf, #F5F2EC);
-          border: 1px solid var(--rule, rgba(13,40,24,0.08));
-          border-radius: 16px;
-          overflow: hidden;
-          position: sticky;
-          top: 24px;
-        }
-
-        .prof-avatar-wrap {
-          padding: 28px 20px 20px;
-          display: flex; flex-direction: column; align-items: center; text-align: center;
-          border-bottom: 1px solid var(--rule, rgba(13,40,24,0.08));
-          background: var(--bg, #FAFAF7);
-        }
-
-        .prof-avatar {
-          position: relative;
-          width: 72px; height: 72px; border-radius: 50%;
-          background: var(--acc-soft, rgba(46,125,50,0.10));
-          border: 2px solid var(--accent, #2E7D32);
-          display: flex; align-items: center; justify-content: center;
-          margin-bottom: 14px; flex-shrink: 0;
-        }
-
-        .prof-initials {
-          font-family: 'Libre Baskerville', serif;
-          font-size: 22px; font-weight: 700;
-          color: var(--accent, #2E7D32);
-          letter-spacing: -0.02em; user-select: none;
-        }
-
-        .prof-avatar-btn {
-          position: absolute; bottom: -2px; right: -2px;
-          width: 24px; height: 24px; border-radius: 50%;
-          background: var(--accent, #2E7D32);
-          border: 2px solid var(--bg, #FAFAF7);
-          color: #fff; display: flex; align-items: center; justify-content: center;
-          cursor: pointer; transition: background 0.15s, transform 0.15s;
-        }
-        .prof-avatar-btn:hover { background: #256427; transform: scale(1.1); }
-
-        .prof-name {
-          font-family: 'Libre Baskerville', serif;
-          font-size: 17px; font-weight: 700;
-          color: var(--deep, #0D2818); margin-bottom: 4px;
-        }
-
-        .prof-role-tag {
-          font-family: 'Inconsolata', monospace;
-          font-size: 10px; text-transform: uppercase; letter-spacing: 0.10em;
-          color: var(--accent, #2E7D32);
-          background: var(--acc-soft, rgba(46,125,50,0.10));
-          padding: 3px 10px; border-radius: 5px; margin-bottom: 8px;
-        }
-
-        .prof-company {
-          display: flex; align-items: center; gap: 5px;
-          font-size: 12px; color: var(--ink3);
-        }
-
-        .prof-stats {
-          display: grid; grid-template-columns: repeat(3, 1fr);
-          border-bottom: 1px solid var(--rule, rgba(13,40,24,0.08));
-        }
-
-        .prof-stat {
-          padding: 14px 8px; text-align: center;
-          border-right: 1px solid var(--rule, rgba(13,40,24,0.08));
-        }
-        .prof-stat:last-child { border-right: none; }
-        .prof-stat-val {
-          font-family: 'Libre Baskerville', serif;
-          font-size: 18px; font-weight: 700; color: var(--deep, #0D2818);
-        }
-        .prof-stat-lbl {
-          font-family: 'Inconsolata', monospace;
-          font-size: 9px; text-transform: uppercase;
-          letter-spacing: 0.08em; color: var(--ink3); margin-top: 2px;
-        }
-
-        .prof-nav {
-          padding: 8px; display: flex; flex-direction: column; gap: 2px;
-        }
-
-        .prof-nav-item {
-          all: unset; cursor: pointer;
-          display: flex; align-items: center; gap: 9px;
-          padding: 9px 12px; border-radius: 9px;
-          font-family: 'Jost', sans-serif;
-          font-size: 13.5px; font-weight: 500; color: var(--ink2);
-          transition: background 0.14s, color 0.14s;
-          -webkit-tap-highlight-color: transparent;
-        }
-        .prof-nav-item:hover  { background: var(--bg, #FAFAF7); color: var(--ink); }
-        .prof-nav-item.active {
-          background: var(--acc-soft, rgba(46,125,50,0.10));
-          color: var(--accent, #2E7D32); font-weight: 600;
-        }
-        .prof-nav-ico    { display: flex; align-items: center; flex-shrink: 0; }
-        .prof-nav-arrow  { margin-left: auto; opacity: 0.4; }
-        .prof-nav-sep    { height: 1px; background: var(--rule, rgba(13,40,24,0.08)); margin: 6px 4px; }
-        .prof-nav-danger { color: var(--red) !important; }
-        .prof-nav-danger:hover { background: rgba(185,28,28,0.06) !important; }
-
-        .prof-main  { min-width: 0; }
-
-        .prof-panel {
-          background: var(--bg, #FAFAF7);
-          border: 1px solid var(--rule, rgba(13,40,24,0.08));
-          border-radius: 16px; padding: 28px;
-          animation: fadeInUp 0.3s ease-out both;
-        }
-
-        .prof-panel-hd {
-          display: flex; align-items: center; gap: 12px;
-          margin-bottom: 24px; padding-bottom: 20px;
-          border-bottom: 1px solid var(--rule, rgba(13,40,24,0.08));
-        }
-
-        .prof-panel-ico {
-          width: 32px; height: 32px; border-radius: 8px;
-          background: var(--acc-soft, rgba(46,125,50,0.10));
-          display: flex; align-items: center; justify-content: center;
-          color: var(--accent, #2E7D32); flex-shrink: 0;
-        }
-
-        .prof-panel-eye {
-          font-family: 'Inconsolata', monospace;
-          font-size: 9.5px; text-transform: uppercase;
-          letter-spacing: 0.12em; color: var(--ink3); margin-bottom: 2px;
-        }
-
-        .prof-panel-title { font-size: 15px; font-weight: 700; color: var(--ink); }
-
-        .prof-form-grid {
-          display: grid; grid-template-columns: 1fr 1fr;
-          gap: 16px; margin-bottom: 20px;
-        }
-        .prof-form-full { grid-column: 1 / -1; }
-
-        .prof-form-actions {
-          display: flex; align-items: center; gap: 14px; padding-top: 4px;
-        }
-
-        .prof-save-btn {
-          display: inline-flex; align-items: center; gap: 7px; padding: 9px 22px;
-        }
-
-        .prof-saved-badge {
-          display: inline-flex; align-items: center; gap: 6px;
-          font-family: 'Inconsolata', monospace;
-          font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em;
-          color: var(--accent, #2E7D32);
-          background: var(--acc-soft, rgba(46,125,50,0.10));
-          padding: 5px 12px; border-radius: 6px;
-          animation: fadeInUp 0.25s ease-out both;
-        }
-
-        .prof-section-hd {
-          display: flex; align-items: center; gap: 7px;
-          font-family: 'Inconsolata', monospace;
-          font-size: 10px; text-transform: uppercase;
-          letter-spacing: 0.12em; color: var(--ink3); margin-bottom: 16px;
-        }
-
-        .prof-info-list {
-          background: var(--surf, #F5F2EC);
-          border: 1px solid var(--rule, rgba(13,40,24,0.08));
-          border-radius: 10px; overflow: hidden;
-        }
-        .prof-info-row {
-          display: flex; justify-content: space-between; align-items: center;
-          padding: 12px 16px;
-          border-bottom: 1px solid var(--rule2, rgba(13,40,24,0.05));
-          font-size: 13px;
-        }
-        .prof-info-row:last-child { border-bottom: none; }
-        .prof-info-label { color: var(--ink3); }
-        .prof-info-val   { color: var(--ink); font-weight: 600; }
-        .prof-info-val.badge-green {
-          color: var(--accent, #2E7D32);
-          background: var(--acc-soft, rgba(46,125,50,0.10));
-          font-family: 'Inconsolata', monospace;
-          font-size: 11px; padding: 2px 9px; border-radius: 5px;
-        }
-
-        .prof-error {
-          display: flex; align-items: flex-start; gap: 9px;
-          background: rgba(185,28,28,0.06);
-          border: 1px solid rgba(185,28,28,0.18);
-          border-left: 3px solid var(--red);
-          border-radius: 0 6px 6px 0;
-          padding: 11px 14px; margin-bottom: 18px;
-          font-size: 13px; color: var(--red); line-height: 1.5;
-        }
-
-        .prof-danger-section {
-          background: rgba(185,28,28,0.03);
-          border: 1px solid rgba(185,28,28,0.14);
-          border-radius: 10px; padding: 18px;
-        }
-        .prof-danger-btn {
-          all: unset; cursor: pointer;
-          display: inline-flex; align-items: center;
-          font-family: 'Jost', sans-serif;
-          font-size: 13px; font-weight: 600;
-          color: var(--red);
-          border: 1.5px solid rgba(185,28,28,0.30);
-          padding: 8px 18px; border-radius: 8px;
-          transition: background 0.15s, border-color 0.15s;
-          -webkit-tap-highlight-color: transparent;
-        }
-        .prof-danger-btn:hover { background: rgba(185,28,28,0.08); border-color: var(--red); }
-
-        .prof-notif-list  { display: flex; flex-direction: column; }
-        .prof-notif-row {
-          display: flex; justify-content: space-between; align-items: center;
-          padding: 16px 0;
-          border-bottom: 1px solid var(--rule2, rgba(13,40,24,0.05)); gap: 20px;
-        }
-        .prof-notif-row:last-child { border-bottom: none; }
-        .prof-notif-text  { flex: 1; min-width: 0; }
-        .prof-notif-title { font-size: 14px; font-weight: 600; color: var(--ink); margin-bottom: 3px; }
-        .prof-notif-desc  { font-size: 12.5px; color: var(--ink3); line-height: 1.55; }
-
-        .prof-toggle {
-          all: unset; cursor: pointer;
-          width: 40px; height: 22px; flex-shrink: 0;
-          background: var(--surf2, rgba(13,40,24,0.10));
-          border-radius: 99px; position: relative;
-          transition: background 0.2s;
-          -webkit-tap-highlight-color: transparent;
-        }
-        .prof-toggle.on { background: var(--accent, #2E7D32); }
-        .prof-toggle-knob {
-          position: absolute; top: 3px; left: 3px;
-          width: 16px; height: 16px; border-radius: 50%;
-          background: #fff; box-shadow: 0 1px 4px rgba(0,0,0,0.18);
-          transition: transform 0.2s cubic-bezier(0.22,1,0.36,1);
-        }
-        .prof-toggle.on .prof-toggle-knob { transform: translateX(18px); }
-
-        /* ════════════════════════
-           RESPONSIVE
-        ════════════════════════ */
-        @media (max-width: 1023px) {
-          .tn-sep { display: none; } .tn-sub { display: none; }
-          .dash-content { padding: 20px 20px 40px !important; }
-          .prof-layout { grid-template-columns: 220px 1fr; gap: 18px; }
-        }
-
-        @media (max-width: 899px) {
-          .prof-layout { grid-template-columns: 1fr; gap: 16px; }
-          .prof-aside {
-            position: static; display: grid;
-            grid-template-columns: auto 1fr;
-            grid-template-rows: auto auto; align-items: start;
-          }
-          .prof-avatar-wrap {
-            grid-row: 1 / 3; padding: 20px 16px;
-            border-bottom: none;
-            border-right: 1px solid var(--rule, rgba(13,40,24,0.08));
-            min-width: 160px;
-          }
-          .prof-stats { grid-column: 2; grid-row: 1; }
-          .prof-nav {
-            grid-column: 2; grid-row: 2;
-            flex-direction: row; flex-wrap: wrap; gap: 4px; padding: 8px;
-            border-top: 1px solid var(--rule, rgba(13,40,24,0.08));
-          }
-          .prof-nav-item { flex: 1; min-width: 100px; justify-content: center; gap: 6px; }
-          .prof-nav-arrow { display: none; }
-          .prof-nav-sep   { display: none; }
-          .prof-nav-danger { flex: none; }
-        }
-
-        @media (max-width: 767px) {
-          .tn-center { display: none; } .tn-btn--home span { display: none; }
-          .dash-content { padding: 16px 16px 40px !important; }
-          .prof-aside { display: block; }
-          .prof-avatar-wrap { border-right: none; border-bottom: 1px solid var(--rule, rgba(13,40,24,0.08)); }
-          .prof-nav { flex-direction: row; flex-wrap: wrap; border-top: none; }
-          .prof-nav-item { font-size: 12.5px; }
-          .prof-panel { padding: 20px 18px; }
-          .prof-form-grid { grid-template-columns: 1fr; gap: 12px; }
-          .prof-form-full { grid-column: 1; }
-          .page-hd { flex-direction: column !important; }
-          .page-title { font-size: 22px !important; }
-        }
-
-        @media (max-width: 599px) {
-          .topnav { padding: 0 12px !important; height: 50px !important; }
-          .tn-center { display: none; } .tn-vsep { display: none !important; }
-          .tn-btn--home { display: none !important; } .tn-btn-label { display: none; }
-          .dash-content { padding: 14px 12px 40px !important; }
-          .prof-panel { padding: 16px 14px; }
-          .prof-panel-hd { margin-bottom: 18px; padding-bottom: 14px; }
-          .prof-notif-row { gap: 12px; }
-          .prof-form-actions { flex-direction: column; align-items: flex-start; gap: 10px; }
-          .prof-save-btn { width: 100%; justify-content: center; }
-          .page-title { font-size: 20px !important; }
-        }
-
-        @media (max-width: 379px) {
-          .dash-content { padding: 12px 10px 32px !important; }
-          .prof-panel { padding: 14px 12px; }
-          .prof-name { font-size: 15px; } .prof-stat-val { font-size: 16px; }
-        }
-      `}</style>
     </div>
   );
 }

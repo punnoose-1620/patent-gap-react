@@ -2,11 +2,14 @@ import { Link } from 'react-router-dom'
 
 export default function Footer() {
   return (
-    <footer>
-      <div className="footer-inner">
+    <footer className="foot">
+      <div className="foot-inner">
         <div className="foot-top">
           <div>
-            <div className="foot-name">Patent Gap AI</div>
+            <div className="foot-name">
+              <img src="/logo.png" alt="" className="size-8 rounded-xs" />
+              Patent Gap AI
+            </div>
             <div className="foot-loc">San Francisco · Stockholm</div>
           </div>
           <div className="foot-links">

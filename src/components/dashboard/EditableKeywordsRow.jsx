@@ -44,46 +44,17 @@ const LabelTooltip = ({ text }) => {
   return (
     <span
       ref={wrapRef}
-      style={{ position: 'relative', display: 'inline-flex', alignItems: 'center' }}
+      className="relative inline-flex items-center"
       {...hoverHandlers}
     >
-      <Info size={13} color="var(--accent)" style={{ cursor: 'help', flexShrink: 0, opacity: 0.85 }} />
+      <Info size={13} color="var(--color-navy)" className="cursor-help shrink-0 opacity-85" />
       {visible && (
         <span
-          style={{
-            position: 'absolute',
-            bottom: '130%',
-            left: '50%',
-            transform: 'translateX(-50%)',
-            background: 'var(--accent)',
-            color: '#fff',
-            fontSize: 11.5,
-            lineHeight: 1.4,
-            padding: '7px 10px',
-            borderRadius: 6,
-            whiteSpace: 'normal',
-            width: 220,
-            maxWidth: '60vw',
-            textAlign: 'left',
-            zIndex: 20,
-            boxShadow: '0 4px 14px rgba(46,125,50,0.28)',
-            fontFamily: "'Inconsolata', monospace",
-            letterSpacing: '0.01em',
-          }}
+          className="absolute bottom-[130%] left-1/2 -translate-x-1/2 bg-navy text-white text-xs leading-[1.4] py-1.75 px-2.5 rounded-lg whitespace-normal w-55 max-w-[60vw] text-left z-20 shadow-pop"
         >
           {text}
           <span
-            style={{
-              position: 'absolute',
-              top: '100%',
-              left: '50%',
-              transform: 'translateX(-50%)',
-              width: 0,
-              height: 0,
-              borderLeft: '5px solid transparent',
-              borderRight: '5px solid transparent',
-              borderTop: '5px solid var(--accent)',
-            }}
+            className="absolute top-full left-1/2 -translate-x-1/2 size-0 border-l-5 border-l-transparent border-r-5 border-r-transparent border-t-5 border-t-navy"
           />
         </span>
       )}
@@ -165,24 +136,17 @@ const EditableKeywordsRow = ({ caseId, initialValue, onSave, icon: Icon, label =
   // ── Read-only view ──
   if (!editing) {
     return (
-      <div className="pd-info-row" style={{ position: 'relative' }}>
+      <div className="pd-info-row pd-info-row--edit">
                 <div className="pd-info-label-wrap">
-          {Icon && <Icon size={13} color="var(--ink3)" style={{ flexShrink: 0 }} />}
+          {Icon && <Icon size={13} color="var(--color-soft)" className="shrink-0" />}
           <span className="pd-info-label">{label}</span>
           <LabelTooltip text={tooltip} />
         </div>
-        <span className="pd-info-value" style={{ flex: 1 }}>{displayValue}</span>
+        <span className="pd-info-value flex-1">{displayValue}</span>
         <button
           onClick={startEdit}
           title={`Edit ${label}`}
-          style={{
-            background: 'none', border: 'none', cursor: 'pointer',
-            padding: 4, borderRadius: 5, color: 'var(--ink3)',
-            display: 'flex', alignItems: 'center', flexShrink: 0,
-            transition: 'color 0.15s',
-          }}
-          onMouseEnter={e => e.currentTarget.style.color = 'var(--accent)'}
-          onMouseLeave={e => e.currentTarget.style.color = 'var(--ink3)'}
+          className="icon-btn"
         >
           <svg width="13" height="13" viewBox="0 0 24 24" fill="none"
             stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -198,9 +162,9 @@ const EditableKeywordsRow = ({ caseId, initialValue, onSave, icon: Icon, label =
   const livePreview = inputValue.split(',').map(s => s.trim()).filter(Boolean);
 
   return (
-    <div className="pd-info-row" style={{ flexDirection: 'column', alignItems: 'stretch', gap: 8 }}>
+    <div className="grid gap-2 py-2.5">
        <div className="pd-info-label-wrap">
-        {Icon && <Icon size={13} color="var(--ink3)" style={{ flexShrink: 0 }} />}
+        {Icon && <Icon size={13} color="var(--color-soft)" className="shrink-0" />}
         <span className="pd-info-label">{label}</span>
         <LabelTooltip text={tooltip} />
       </div>
@@ -214,40 +178,31 @@ const EditableKeywordsRow = ({ caseId, initialValue, onSave, icon: Icon, label =
           if (e.key === 'Enter') { e.preventDefault(); save(); return; }
         }}
         placeholder="Comma-separated keywords (e.g. funnel, blower, partition)"
-        style={{
-          width: '100%', boxSizing: 'border-box',
-          padding: '7px 10px', fontSize: 13,
-          fontFamily: 'inherit', color: 'var(--ink)',
-          background: 'var(--surf2)', border: '1.5px solid var(--rule2)',
-          borderRadius: 6, outline: 'none', transition: 'border-color 0.15s',
-        }}
-        onFocus={e => e.target.style.borderColor = 'var(--accent)'}
-        onBlur={e  => e.target.style.borderColor = 'var(--rule2)'}
+        className="app-input"
         autoFocus
       />
 
       {livePreview.length > 0 && (
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 5 }}>
+        <div className="flex flex-wrap gap-1.25">
           {livePreview.map((k, i) => (
-            <span key={i} className="pcard-num" style={{ margin: 0 }}>{k}</span>
+            <span key={i} className="pcard-num m-0">{k}</span>
           ))}
         </div>
       )}
 
       {saveError && (
-        <p style={{ fontSize: 12, color: 'var(--red)', margin: 0, fontFamily: "'Inconsolata', monospace" }}>
+        <p className="text-xs text-danger m-0">
           ✗ {saveError}
         </p>
       )}
 
-      <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
-        <button onClick={save} disabled={saving} className="btn-new"
-          style={{ opacity: saving ? 0.7 : 1, display: 'flex', alignItems: 'center', gap: 6, padding: '5px 12px', fontSize: 11 }}>
+      <div className="flex gap-2 items-center">
+        <button onClick={save} disabled={saving} className={`btn-new btn-sm ${saving ? 'opacity-70' : 'opacity-100'}`}>
           {saving ? (
             <>
               <svg width="11" height="11" viewBox="0 0 24 24" fill="none"
                 stroke="currentColor" strokeWidth="2.5" strokeLinecap="round"
-                style={{ animation: 'spin 1s linear infinite' }}>
+                className="animate-spin">
                 <path d="M21 12a9 9 0 1 1-6.219-8.56"/>
               </svg>
               Saving…
@@ -262,15 +217,10 @@ const EditableKeywordsRow = ({ caseId, initialValue, onSave, icon: Icon, label =
             </>
           )}
         </button>
-        <button onClick={cancel} disabled={saving} className="btn-export"
-          style={{ opacity: saving ? 0.5 : 1, padding: '5px 12px', fontSize: 11 }}>
+        <button onClick={cancel} disabled={saving} className={`btn-export btn-sm ${saving ? 'opacity-50' : 'opacity-100'}`}>
           Cancel
         </button>
-        <span style={{
-          fontFamily: "'Inconsolata', monospace", fontSize: 10,
-          color: 'var(--ink3)', textTransform: 'uppercase',
-          letterSpacing: '0.08em', marginLeft: 'auto',
-        }}>
+        <span className="text-xs text-soft ml-auto">
           ↵ save · esc cancel
         </span>
       </div>

@@ -1,3 +1,4 @@
+import { Upload, FileText, Layers } from 'lucide-react';
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useDispatch } from 'react-redux';
@@ -295,11 +296,11 @@ const UploadPatentStep = ({ onClose, onContinue }) => {
       <div className="pm-body">
 
         {/* Tabs — now 3 */}
-        <div className="pm-tabs" style={{ gridTemplateColumns: '1fr 1fr 1fr' }}>
+        <div className="pm-tabs grid-cols-3">
           {[
-            { key: 'upload',   icon: '📤', label: 'Upload File' },
-            { key: 'patentId', icon: '📄', label: 'Patent ID'   },
-            { key: 'batch',    icon: '📦', label: 'Batch Upload' },
+            { key: 'upload',   icon: <Upload size={15} />, label: 'Upload File' },
+            { key: 'patentId', icon: <FileText size={15} />, label: 'Patent ID'   },
+            { key: 'batch',    icon: <Layers size={15} />, label: 'Batch Upload' },
           ].map(tab => (
             <button
               key={tab.key}
@@ -322,27 +323,22 @@ const UploadPatentStep = ({ onClose, onContinue }) => {
             </div>
             <div className="pm-field">
               <label className="pm-label">Patent ID <span className="pm-required">*</span></label>
-              <div style={{ position: 'relative' }}>
-                <span style={{
-                  position: 'absolute', left: 13, top: '50%', transform: 'translateY(-50%)',
-                  fontFamily: "'Inconsolata', monospace", fontSize: 13.5,
-                  color: 'var(--accent, #2E7D32)', fontWeight: 700,
-                  pointerEvents: 'none', userSelect: 'none',
-                }}>local_</span>
+              <div className="relative">
+                <span className="absolute left-3.25 top-1/2 -translate-y-1/2 text-sm text-navy font-semibold pointer-events-none select-none">local_</span>
                 <input type="text" value={localPatentId} onChange={e => setLocalPatentId(e.target.value)}
-                  placeholder="US1234" className="pm-input pm-mono" style={{ paddingLeft: 60 }} />
+                  placeholder="US1234" className="pm-input pm-mono pl-15" />
               </div>
-              <p className="pm-hint">Stored as <code style={{ fontFamily: 'Inconsolata, monospace', fontSize: 11, color: 'var(--accent)' }}>local_{localPatentId || 'US1234'}</code> — required</p>
+              <p className="pm-hint">Stored as <code className="text-xs text-navy">local_{localPatentId || 'US1234'}</code> — required</p>
             </div>
             <label htmlFor="file-upload" className="pm-dropzone" onDragOver={e => e.preventDefault()} onDrop={handleDrop}>
-              <div className="pm-dropzone-icon">📤</div>
+              <div className="pm-dropzone-icon"><Upload size={28} strokeWidth={1.5} /></div>
               <p className="pm-dropzone-title">Click to upload or drag and drop</p>
               <p className="pm-dropzone-sub">PDF or Patent Portfolio · Max 50 MB</p>
-              <input id="file-upload" type="file" accept=".pdf" style={{ display: 'none' }} onChange={handleFileChange} />
+              <input id="file-upload" type="file" accept=".pdf" className="hidden" onChange={handleFileChange} />
             </label>
             {selectedFile && (
               <div className="pm-file-pill">
-                <span>📄</span>
+                <FileText size={18} className="shrink-0 text-navy" />
                 <div>
                   <p className="pm-file-name">{selectedFile.name}</p>
                   <p className="pm-file-size">{(selectedFile.size / 1024 / 1024).toFixed(2)} MB</p>
@@ -387,18 +383,13 @@ const UploadPatentStep = ({ onClose, onContinue }) => {
                 placeholder="e.g., US10203040B2" className="pm-input pm-mono" />
               <p className="pm-hint">We'll automatically fetch your patent</p>
             </div>
-            <div style={{
-              display: 'flex', gap: 10, alignItems: 'flex-start',
-              background: 'rgba(46,125,50,0.06)', border: '1px solid rgba(46,125,50,0.18)',
-              borderLeft: '3px solid var(--accent, #2E7D32)', borderRadius: '0 8px 8px 0',
-              padding: '12px 14px', marginBottom: 14,
-            }}>
-              <span style={{ fontSize: 16, flexShrink: 0 }}>⚡</span>
+            <div className="flex gap-2.5 items-start bg-press border border-navy/18 rounded-xl py-3 px-3.5 mb-3.5">
+              <span className="text-sm shrink-0">⚡</span>
               <div>
-                <p style={{ fontFamily: "'Jost', sans-serif", fontSize: 12.5, fontWeight: 600, color: 'var(--deep, #0D2818)', margin: '0 0 3px' }}>Fully automatic</p>
-                <p style={{ fontFamily: "'Jost', sans-serif", fontSize: 12.5, fontWeight: 600, color: 'var(--deep, #0D2818)', margin: '0 0 3px' }}>We'll create your patent</p>
-                <p style={{ fontFamily: "'Jost', sans-serif", fontSize: 12, color: 'var(--ink2)', margin: 0, lineHeight: 1.5 }}>
-                  To start the infringement analysis, click <strong style={{ color: 'var(--accent, #2E7D32)' }}>Start Analysis</strong> on the detail page.
+                <p className="text-xs font-semibold text-navy mb-0.75">Fully automatic</p>
+                <p className="text-xs font-semibold text-navy mb-0.75">We'll create your patent</p>
+                <p className="text-xs text-body m-0 leading-[1.5]">
+                  To start the infringement analysis, click <strong className="text-navy">Start Analysis</strong> on the detail page.
                 </p>
               </div>
             </div>
@@ -424,12 +415,7 @@ const UploadPatentStep = ({ onClose, onContinue }) => {
               </div>
             </div>
             {loading && (
-              <div style={{
-                display: 'flex', flexDirection: 'column', gap: 8,
-                marginTop: 16, padding: '12px 14px',
-                background: 'var(--surf, #F5F2EC)',
-                border: '1px solid var(--rule, rgba(13,40,24,0.08))', borderRadius: 10,
-              }}>
+              <div className="flex flex-col gap-2 mt-4 py-3 px-3.5 bg-tint border border-line rounded-xl">
                 {[
                   { key: 'fetching',   label: 'Fetching patent information…' },
                  // { key: 'describing', label: 'Generating description'       },
@@ -441,27 +427,17 @@ const UploadPatentStep = ({ onClose, onContinue }) => {
                   const isDone  = mine < current;
                   const isActive = mine === current;
                   return (
-                    <div key={s.key} style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                      <div style={{
-                        width: 20, height: 20, borderRadius: '50%', flexShrink: 0,
-                        display: 'flex', alignItems: 'center', justifyContent: 'center',
-                        background: isDone ? 'var(--accent, #2E7D32)' : isActive ? 'rgba(46,125,50,0.15)' : 'var(--rule2)',
-                        border: isActive ? '2px solid var(--accent, #2E7D32)' : '2px solid transparent',
-                        transition: 'all 0.3s',
-                      }}>
+                    <div key={s.key} className="flex items-center gap-2.5">
+                      <div className={`size-5 rounded-full shrink-0 flex items-center justify-center transition-all ${isDone ? 'bg-navy' : isActive ? 'bg-press' : 'bg-line'} ${isActive ? 'border-2 border-navy' : 'border-2 border-transparent'}`}>
                         {isDone ? (
-                          <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="3" strokeLinecap="round"><polyline points="20 6 9 17 4 12"/></svg>
+                          <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="var(--color-white)" strokeWidth="3" strokeLinecap="round"><polyline points="20 6 9 17 4 12"/></svg>
                         ) : isActive ? (
-                          <div style={{ width: 8, height: 8, borderRadius: '50%', border: '2px solid var(--accent, #2E7D32)', borderTopColor: 'transparent', animation: 'pmSpin 0.75s linear infinite' }} />
+                          <div className="size-2 rounded-full border-2 border-navy border-t-transparent animate-spin" />
                         ) : (
-                          <div style={{ width: 6, height: 6, borderRadius: '50%', background: 'var(--ink3)' }} />
+                          <div className="size-1.5 rounded-full bg-soft" />
                         )}
                       </div>
-                      <span style={{
-                        fontFamily: "'Jost', sans-serif", fontSize: 12.5,
-                        color: isDone ? 'var(--accent)' : isActive ? 'var(--ink)' : 'var(--ink3)',
-                        fontWeight: isActive ? 600 : 400, transition: 'all 0.3s',
-                      }}>{s.label}</span>
+                      <span className={`text-xs transition-all ${isDone ? 'text-navy' : isActive ? 'text-ink' : 'text-soft'} ${isActive ? 'font-semibold' : 'font-normal'}`}>{s.label}</span>
                     </div>
                   );
                 })}
@@ -474,16 +450,11 @@ const UploadPatentStep = ({ onClose, onContinue }) => {
         {activeTab === 'batch' && (
           <div>
             {/* Info banner */}
-            <div style={{
-              display: 'flex', gap: 10, alignItems: 'flex-start',
-              background: 'rgba(46,125,50,0.06)', border: '1px solid rgba(46,125,50,0.18)',
-              borderLeft: '3px solid var(--accent, #2E7D32)', borderRadius: '0 8px 8px 0',
-              padding: '12px 14px', marginBottom: 16,
-            }}>
-              <span style={{ fontSize: 16, flexShrink: 0 }}>📦</span>
+            <div className="flex gap-2.5 items-start bg-press border border-navy/18 rounded-xl py-3 px-3.5 mb-4">
+              <Layers size={16} className="mt-1 shrink-0 text-navy" />
               <div>
-                <p style={{ fontFamily: "'Jost', sans-serif", fontSize: 12.5, fontWeight: 600, color: 'var(--deep, #0D2818)', margin: '0 0 3px' }}>Batch patent upload</p>
-                <p style={{ fontFamily: "'Jost', sans-serif", fontSize: 12, color: 'var(--ink2)', margin: 0, lineHeight: 1.5 }}>
+                <p className="text-xs font-semibold text-navy mb-0.75">Batch patent upload</p>
+                <p className="text-xs text-body m-0 leading-[1.5]">
                   Upload a CSV or Excel file containing multiple patents. Each row is processed as a separate patent case. Max {BATCH_MAX_FILES} files · {BATCH_MAX_SIZE_MB} MB total.
                 </p>
               </div>
@@ -492,10 +463,9 @@ const UploadPatentStep = ({ onClose, onContinue }) => {
             {/* Drop zone */}
             <label
               htmlFor="batch-file-upload"
-              className="pm-dropzone"
+              className="pm-dropzone mb-3.5"
               onDragOver={e => e.preventDefault()}
               onDrop={handleBatchDrop}
-              style={{ marginBottom: 14 }}
             >
               <div className="pm-dropzone-icon">📊</div>
               <p className="pm-dropzone-title">Click to add files or drag and drop</p>
@@ -505,79 +475,45 @@ const UploadPatentStep = ({ onClose, onContinue }) => {
                 type="file"
                 accept={BATCH_ACCEPT}
                 multiple
-                style={{ display: 'none' }}
+                className="hidden"
                 onChange={handleBatchFileInput}
               />
             </label>
 
             {/* File list */}
             {batchFiles.length > 0 && !batchResults && (
-              <div style={{ marginBottom: 14 }}>
+              <div className="mb-3.5">
                 {/* Summary bar */}
-                <div style={{
-                  display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-                  marginBottom: 8,
-                }}>
-                  <span style={{ fontFamily: "'Jost', sans-serif", fontSize: 12, fontWeight: 600, color: 'var(--ink2)' }}>
+                <div className="flex items-center justify-between mb-2">
+                  <span className="text-xs font-semibold text-body">
                     {batchFiles.length} file{batchFiles.length !== 1 ? 's' : ''} · {totalBatchMB} MB
                   </span>
                   <button
                     onClick={() => setBatchFiles([])}
-                    style={{
-                      all: 'unset', cursor: 'pointer',
-                      fontFamily: "'Jost', sans-serif", fontSize: 11.5,
-                      color: 'var(--ink3)', padding: '2px 8px',
-                      border: '1px solid var(--rule)', borderRadius: 6,
-                      transition: 'color 0.13s',
-                    }}
+                    className="[all:unset] cursor-pointer text-xs text-soft py-0.5 px-2 border border-line rounded-lg transition-colors"
                   >
                     Clear all
                   </button>
                 </div>
 
                 {/* File rows */}
-                <div style={{
-                  border: '1px solid var(--rule, rgba(13,40,24,0.10))',
-                  borderRadius: 10, overflow: 'hidden',
-                }}>
+                <div className="border border-line rounded-xl overflow-hidden">
                   {batchFiles.map((file, idx) => (
-                    <div key={file.name} style={{
-                      display: 'flex', alignItems: 'center', gap: 10,
-                      padding: '9px 13px',
-                      borderBottom: idx < batchFiles.length - 1 ? '1px solid var(--rule, rgba(13,40,24,0.07))' : 'none',
-                      background: idx % 2 === 0 ? 'transparent' : 'rgba(13,40,24,0.018)',
-                    }}>
-                      <span style={{ fontSize: 16, flexShrink: 0 }}>{getFileIcon(file.name)}</span>
-                      <div style={{ flex: 1, minWidth: 0 }}>
-                        <p style={{
-                          fontFamily: "'Jost', sans-serif", fontSize: 13, fontWeight: 500,
-                          color: 'var(--deep)', margin: 0,
-                          whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis',
-                        }}>{file.name}</p>
-                        <p style={{ fontFamily: "'Inconsolata', monospace", fontSize: 11, color: 'var(--ink3)', margin: 0 }}>
+                    <div key={file.name} className={`flex items-center gap-2.5 py-2.25 px-3.25 ${idx < batchFiles.length - 1 ? 'border-b border-b-line' : 'border-b-0'} ${idx % 2 === 0 ? 'bg-transparent' : 'bg-ink/2'}`}>
+                      <span className="text-sm shrink-0">{getFileIcon(file.name)}</span>
+                      <div className="flex-1 min-w-0">
+                        <p className="text-sm font-medium text-navy m-0 whitespace-nowrap overflow-hidden text-ellipsis">{file.name}</p>
+                        <p className="text-xs text-soft m-0">
                           {formatBytes(file.size)}
                         </p>
                       </div>
-                      <span style={{
-                        fontFamily: "'Inconsolata', monospace", fontSize: 10,
-                        textTransform: 'uppercase', letterSpacing: '0.08em',
-                        color: 'var(--accent)', background: 'rgba(46,125,50,0.09)',
-                        padding: '2px 7px', borderRadius: 4,
-                      }}>
+                      <span className="text-xs text-navy bg-press py-0.5 px-1.75 rounded-lg">
                         {file.name.split('.').pop().toUpperCase()}
                       </span>
                       {!batchLoading && (
                         <button
                           onClick={() => removeBatchFile(file.name)}
-                          style={{
-                            all: 'unset', cursor: 'pointer', flexShrink: 0,
-                            width: 22, height: 22, borderRadius: '50%',
-                            display: 'flex', alignItems: 'center', justifyContent: 'center',
-                            color: 'var(--ink3)', fontSize: 16, lineHeight: 1,
-                            transition: 'background 0.13s, color 0.13s',
-                          }}
-                          onMouseEnter={e => { e.currentTarget.style.background = 'rgba(185,28,28,0.10)'; e.currentTarget.style.color = '#b91c1c'; }}
-                          onMouseLeave={e => { e.currentTarget.style.background = 'transparent'; e.currentTarget.style.color = 'var(--ink3)'; }}
+                          className="[all:unset] cursor-pointer shrink-0 size-5.5 rounded-full flex items-center justify-center text-soft text-sm leading-none transition-colors hover:bg-danger-tint hover:text-danger"
                         >×</button>
                       )}
                     </div>
@@ -588,28 +524,19 @@ const UploadPatentStep = ({ onClose, onContinue }) => {
 
             {/* Progress bar while uploading */}
             {batchLoading && (
-              <div style={{
-                marginBottom: 14, padding: '14px 16px',
-                background: 'var(--surf, #F5F2EC)',
-                border: '1px solid var(--rule)', borderRadius: 10,
-              }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 8 }}>
-                  <span style={{ fontFamily: "'Jost', sans-serif", fontSize: 12.5, fontWeight: 600, color: 'var(--ink)' }}>
+              <div className="mb-3.5 py-3.5 px-4 bg-tint border border-line rounded-xl">
+                <div className="flex justify-between mb-2">
+                  <span className="text-xs font-semibold text-ink">
                     Uploading files…
                   </span>
-                  <span style={{ fontFamily: "'Inconsolata', monospace", fontSize: 12, color: 'var(--accent)' }}>
+                  <span className="text-xs text-navy">
                     {batchProgress}%
                   </span>
                 </div>
-                <div style={{ height: 6, background: 'rgba(13,40,24,0.08)', borderRadius: 4, overflow: 'hidden' }}>
-                  <div style={{
-                    height: '100%', width: `${batchProgress}%`,
-                    background: 'var(--accent, #2E7D32)',
-                    borderRadius: 4,
-                    transition: 'width 0.3s ease',
-                  }} />
+                <div className="h-1.5 bg-ink/8 rounded-lg overflow-hidden">
+                  <div className="h-full bg-navy rounded-lg transition-[width] duration-500" style={{ width: `${batchProgress}%` }} />
                 </div>
-                <p style={{ fontFamily: "'Jost', sans-serif", fontSize: 11.5, color: 'var(--ink3)', margin: '8px 0 0' }}>
+                <p className="text-xs text-soft mt-2">
                   Processing {batchFiles.length} file{batchFiles.length !== 1 ? 's' : ''}…
                 </p>
               </div>
@@ -617,35 +544,27 @@ const UploadPatentStep = ({ onClose, onContinue }) => {
 
             {/* Results summary */}
             {batchResults && (
-              <div style={{ marginBottom: 14 }}>
+              <div className="mb-3.5">
                 {batchResults.success.length > 0 && (
-                  <div style={{
-                    display: 'flex', gap: 10, alignItems: 'flex-start',
-                    background: 'rgba(46,125,50,0.06)', border: '1px solid rgba(46,125,50,0.22)',
-                    borderLeft: '3px solid var(--accent)', borderRadius: '0 8px 8px 0',
-                    padding: '12px 14px', marginBottom: 8,
-                  }}>
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#2E7D32" strokeWidth="2.5" strokeLinecap="round"><polyline points="20 6 9 17 4 12"/></svg>
+                  <div className="flex gap-2.5 items-start bg-press border border-navy/22 rounded-xl py-3 px-3.5 mb-2">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--color-navy)" strokeWidth="2.5" strokeLinecap="round"><polyline points="20 6 9 17 4 12"/></svg>
                     <div>
-                      <p style={{ fontFamily: "'Jost', sans-serif", fontSize: 12.5, fontWeight: 600, color: 'var(--deep)', margin: '0 0 2px' }}>
+                      <p className="text-xs font-semibold text-navy mb-0.5">
                         {batchResults.success.length} file{batchResults.success.length !== 1 ? 's' : ''} uploaded successfully
                       </p>
-                      <p style={{ fontFamily: "'Jost', sans-serif", fontSize: 12, color: 'var(--ink2)', margin: 0 }}>
+                      <p className="text-xs text-body m-0">
                         Patent cases are being created and will appear in your dashboard shortly.
                       </p>
                     </div>
                   </div>
                 )}
                 {batchResults.failed.length > 0 && (
-                  <div style={{
-                    background: 'rgba(185,28,28,0.04)', border: '1px solid rgba(185,28,28,0.18)',
-                    borderLeft: '3px solid #b91c1c', borderRadius: '0 8px 8px 0', padding: '12px 14px',
-                  }}>
-                    <p style={{ fontFamily: "'Jost', sans-serif", fontSize: 12.5, fontWeight: 600, color: '#b91c1c', margin: '0 0 6px' }}>
+                  <div className="bg-danger-tint border border-danger/18 rounded-xl py-3 px-3.5">
+                    <p className="text-xs font-semibold text-danger mb-1.5">
                       {batchResults.failed.length} file{batchResults.failed.length !== 1 ? 's' : ''} failed
                     </p>
                     {batchResults.failed.map(f => (
-                      <p key={f.name} style={{ fontFamily: "'Jost', sans-serif", fontSize: 12, color: '#b91c1c', margin: '2px 0' }}>
+                      <p key={f.name} className="text-xs text-danger my-0.5 mx-0">
                         <strong>{f.name}</strong> — {f.reason}
                       </p>
                     ))}
@@ -680,7 +599,7 @@ const UploadPatentStep = ({ onClose, onContinue }) => {
             )}
 
             {batchError && (
-              <div className="pm-error" style={{ marginTop: 10 }}>
+              <div className="pm-error mt-2.5">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                   <path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/>
                   <line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>
@@ -860,29 +779,29 @@ const AddContextStep = ({ step1Data, onBack, onClose, onSuccess }) => {
         {(step1Data.inventors || step1Data.keywords || step1Data.filingDate) && (
           <div className="pm-field">
             <label className="pm-label">Captured Details</label>
-            <div style={{ background: 'var(--surf)', border: '1px solid var(--rule)', borderRadius: 9, padding: '10px 13px', display: 'flex', flexDirection: 'column', gap: 6 }}>
+            <div className="bg-tint border border-line rounded-xl py-2.5 px-3.25 flex flex-col gap-1.5">
               {step1Data.inventors && (
-                <div style={{ display: 'flex', gap: 8, alignItems: 'baseline' }}>
-                  <span style={{ fontFamily: 'Inconsolata, monospace', fontSize: 10, textTransform: 'uppercase', letterSpacing: '0.08em', color: 'var(--ink3)', flexShrink: 0, width: 64 }}>Inventors</span>
-                  <span style={{ fontFamily: 'Jost, sans-serif', fontSize: 13, color: 'var(--ink2)' }}>{step1Data.inventors}</span>
+                <div className="flex gap-2 items-baseline">
+                  <span className="text-xs text-soft shrink-0 w-16">Inventors</span>
+                  <span className="text-sm text-body">{step1Data.inventors}</span>
                 </div>
               )}
               {step1Data.keywords && (
-                <div style={{ display: 'flex', gap: 8, alignItems: 'baseline' }}>
-                  <span style={{ fontFamily: 'Inconsolata, monospace', fontSize: 10, textTransform: 'uppercase', letterSpacing: '0.08em', color: 'var(--ink3)', flexShrink: 0, width: 64 }}>Keywords</span>
-                  <span style={{ fontFamily: 'Jost, sans-serif', fontSize: 13, color: 'var(--ink2)' }}>{step1Data.keywords}</span>
+                <div className="flex gap-2 items-baseline">
+                  <span className="text-xs text-soft shrink-0 w-16">Keywords</span>
+                  <span className="text-sm text-body">{step1Data.keywords}</span>
                 </div>
               )}
               {step1Data.filingDate && (
-                <div style={{ display: 'flex', gap: 8, alignItems: 'baseline' }}>
-                  <span style={{ fontFamily: 'Inconsolata, monospace', fontSize: 10, textTransform: 'uppercase', letterSpacing: '0.08em', color: 'var(--ink3)', flexShrink: 0, width: 64 }}>Filed</span>
-                  <span style={{ fontFamily: 'Inconsolata, monospace', fontSize: 13, color: 'var(--ink2)' }}>{step1Data.filingDate}</span>
+                <div className="flex gap-2 items-baseline">
+                  <span className="text-xs text-soft shrink-0 w-16">Filed</span>
+                  <span className="text-sm text-body">{step1Data.filingDate}</span>
                 </div>
               )}
               {step1Data.currentStatus && (
-                <div style={{ display: 'flex', gap: 8, alignItems: 'baseline' }}>
-                  <span style={{ fontFamily: 'Inconsolata, monospace', fontSize: 10, textTransform: 'uppercase', letterSpacing: '0.08em', color: 'var(--ink3)', flexShrink: 0, width: 64 }}>Status</span>
-                  <span style={{ fontFamily: 'Jost, sans-serif', fontSize: 13, color: 'var(--ink2)' }}>{step1Data.currentStatus}</span>
+                <div className="flex gap-2 items-baseline">
+                  <span className="text-xs text-soft shrink-0 w-16">Status</span>
+                  <span className="text-sm text-body">{step1Data.currentStatus}</span>
                 </div>
               )}
             </div>
@@ -989,118 +908,6 @@ const ProjectModal = ({ isOpen, onClose }) => {
         {step === 1 && <UploadPatentStep onClose={handleClose} onContinue={handleStep1Continue} />}
         {step === 2 && <AddContextStep step1Data={step1Data} onBack={() => setStep(1)} onClose={handleClose} onSuccess={handleClose} />}
       </div>
-      <style>{`
-        .pm-overlay {
-          position: fixed; inset: 0; z-index: 9999;
-          background: rgba(13, 40, 24, 0.60); backdrop-filter: blur(4px);
-          display: flex; align-items: center; justify-content: center;
-          padding: 16px; box-sizing: border-box;
-        }
-        .pm-shell {
-          background: var(--bg, #FAFAF7); border: 1px solid var(--rule, rgba(13,40,24,0.10));
-          border-radius: 18px; box-shadow: 0 24px 80px rgba(13,40,24,0.22), 0 4px 16px rgba(13,40,24,0.10);
-          width: 100%; max-width: 560px; max-height: calc(100vh - 32px);
-          display: flex; flex-direction: column; overflow: hidden;
-          animation: pmSlideUp 0.32s cubic-bezier(0.22,1,0.36,1) both;
-        }
-        @keyframes pmSlideUp {
-          from { opacity: 0; transform: translateY(24px) scale(0.98); }
-          to   { opacity: 1; transform: translateY(0) scale(1); }
-        }
-        .pm-header { display: flex; align-items: center; justify-content: space-between; padding: 20px 24px 16px; border-bottom: 1px solid var(--rule, rgba(13,40,24,0.08)); flex-shrink: 0; background: var(--bg, #FAFAF7); }
-        .pm-header-left { display: flex; align-items: center; gap: 12px; }
-        .pm-icon { width: 40px; height: 40px; border-radius: 10px; background: rgba(46,125,50,0.12); display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0; border: 1px solid rgba(46,125,50,0.18); }
-        .pm-title { font-family: 'Libre Baskerville', serif; font-size: 16px; font-weight: 700; color: var(--deep, #0D2818); margin: 0; line-height: 1.2; }
-        .pm-subtitle { font-family: 'Inconsolata', monospace; font-size: 10px; text-transform: uppercase; letter-spacing: 0.10em; color: var(--accent, #2E7D32); margin: 3px 0 0; }
-        .pm-close { all: unset; cursor: pointer; width: 30px; height: 30px; border-radius: 8px; display: flex; align-items: center; justify-content: center; color: var(--ink3, #5a6b5e); transition: background 0.14s, color 0.14s; flex-shrink: 0; }
-        .pm-close:hover { background: rgba(13,40,24,0.07); color: var(--deep, #0D2818); }
-        .pm-steps { display: flex; align-items: center; padding: 12px 24px; gap: 8px; border-bottom: 1px solid var(--rule, rgba(13,40,24,0.06)); flex-shrink: 0; background: var(--surf, #F5F2EC); }
-        .pm-step { display: flex; align-items: center; gap: 7px; font-family: 'Jost', sans-serif; font-size: 12px; font-weight: 500; color: var(--ink3, #5a6b5e); }
-        .pm-step.active { color: var(--accent, #2E7D32); font-weight: 600; }
-        .pm-step.done   { color: var(--accent, #2E7D32); }
-        .pm-step-dot { width: 22px; height: 22px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-family: 'Inconsolata', monospace; font-size: 11px; font-weight: 700; border: 1.5px solid var(--rule, rgba(13,40,24,0.15)); color: var(--ink3); background: transparent; }
-        .pm-step.active .pm-step-dot { background: var(--accent, #2E7D32); border-color: var(--accent, #2E7D32); color: #fff; }
-        .pm-step.done .pm-step-dot   { background: var(--accent, #2E7D32); border-color: var(--accent, #2E7D32); color: #fff; }
-        .pm-step-line { flex: 1; height: 1.5px; background: var(--rule, rgba(13,40,24,0.12)); border-radius: 2px; }
-        .pm-step-line.active { background: var(--accent, #2E7D32); }
-        .pm-body { flex: 1; overflow-y: auto; padding: 20px 24px; display: flex; flex-direction: column; gap: 0; scrollbar-width: thin; scrollbar-color: rgba(46,125,50,0.25) transparent; }
-        .pm-body::-webkit-scrollbar { width: 4px; }
-        .pm-body::-webkit-scrollbar-thumb { background: rgba(46,125,50,0.25); border-radius: 4px; }
-        .pm-footer { display: flex; align-items: center; justify-content: space-between; padding: 14px 24px; border-top: 1px solid var(--rule, rgba(13,40,24,0.08)); flex-shrink: 0; background: var(--bg, #FAFAF7); gap: 10px; }
-        .pm-field { margin-bottom: 14px; }
-        .pm-label { display: block; font-family: 'Jost', sans-serif; font-size: 12px; font-weight: 600; color: var(--ink2, #2a3d2e); margin-bottom: 6px; letter-spacing: 0.01em; }
-        .pm-required { color: var(--accent, #2E7D32); margin-left: 2px; }
-        .pm-input { width: 100%; border: 1.5px solid var(--rule, rgba(13,40,24,0.14)); border-radius: 9px; padding: 9px 13px; font-family: 'Jost', sans-serif; font-size: 13.5px; color: var(--deep, #0D2818); background: #fff; transition: border-color 0.15s, box-shadow 0.15s; outline: none; box-sizing: border-box; }
-        .pm-input:focus { border-color: var(--accent, #2E7D32); box-shadow: 0 0 0 3px rgba(46,125,50,0.10); }
-        .pm-input::placeholder { color: var(--ink3, #9aaa9e); }
-        .pm-mono   { font-family: 'Inconsolata', monospace; font-size: 14px; }
-        .pm-select { cursor: pointer; appearance: auto; }
-        .pm-textarea { resize: vertical; min-height: 110px; line-height: 1.6; }
-        .pm-hint { font-family: 'Jost', sans-serif; font-size: 11.5px; color: var(--ink3, #9aaa9e); margin-top: 5px; }
-        .pm-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-        .pm-tabs { display: grid; gap: 6px; background: var(--surf, #F5F2EC); border: 1px solid var(--rule, rgba(13,40,24,0.08)); border-radius: 10px; padding: 4px; margin-bottom: 16px; }
-        .pm-tab { all: unset; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 7px; padding: 8px 12px; border-radius: 7px; font-family: 'Jost', sans-serif; font-size: 13px; font-weight: 500; color: var(--ink3, #5a6b5e); transition: background 0.15s, color 0.15s, box-shadow 0.15s; -webkit-tap-highlight-color: transparent; }
-        .pm-tab.active { background: var(--bg, #FAFAF7); color: var(--deep, #0D2818); font-weight: 600; box-shadow: 0 1px 4px rgba(13,40,24,0.10); }
-        .pm-tab:not(.active):hover { color: var(--ink, #1a2e1e); }
-        .pm-dropzone { display: flex; flex-direction: column; align-items: center; justify-content: center; border: 2px dashed rgba(46,125,50,0.28); border-radius: 12px; padding: 28px 20px; text-align: center; cursor: pointer; transition: border-color 0.15s, background 0.15s; margin-bottom: 14px; background: rgba(46,125,50,0.025); }
-        .pm-dropzone:hover { border-color: var(--accent, #2E7D32); background: rgba(46,125,50,0.055); }
-        .pm-dropzone-icon { font-size: 36px; margin-bottom: 8px; }
-        .pm-dropzone-title { font-family: 'Jost', sans-serif; font-size: 13.5px; font-weight: 600; color: var(--ink, #1a2e1e); margin-bottom: 4px; }
-        .pm-dropzone-sub { font-family: 'Jost', sans-serif; font-size: 11.5px; color: var(--ink3, #9aaa9e); }
-        .pm-file-pill { display: flex; align-items: center; gap: 10px; padding: 10px 14px; background: rgba(46,125,50,0.07); border: 1px solid rgba(46,125,50,0.20); border-radius: 9px; margin-bottom: 14px; }
-        .pm-file-name { font-family: 'Jost', sans-serif; font-size: 13px; font-weight: 600; color: var(--deep, #0D2818); margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 260px; }
-        .pm-file-size { font-family: 'Inconsolata', monospace; font-size: 11px; color: var(--ink3); margin: 0; }
-        .pm-file-remove { all: unset; cursor: pointer; margin-left: auto; font-size: 18px; line-height: 1; color: var(--ink3); width: 22px; height: 22px; display: flex; align-items: center; justify-content: center; border-radius: 50%; transition: background 0.13s, color 0.13s; }
-        .pm-file-remove:hover { background: rgba(185,28,28,0.10); color: #b91c1c; }
-        .pm-formats { background: var(--surf, #F5F2EC); border: 1px solid var(--rule, rgba(13,40,24,0.09)); border-radius: 10px; padding: 14px 16px; margin-top: 4px; }
-        .pm-formats-title { display: flex; align-items: center; gap: 6px; font-family: 'Inconsolata', monospace; font-size: 10px; text-transform: uppercase; letter-spacing: 0.10em; color: var(--ink3); margin-bottom: 10px; }
-        .pm-formats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-        .pm-format-item { display: flex; flex-direction: column; gap: 2px; }
-        .pm-format-label { font-family: 'Jost', sans-serif; font-size: 11px; font-weight: 600; color: var(--ink2, #2a3d2e); }
-        .pm-format-ex { font-family: 'Inconsolata', monospace; font-size: 11px; color: var(--ink3); }
-        .pm-banner { display: flex; gap: 12px; align-items: flex-start; background: linear-gradient(135deg, rgba(46,125,50,0.08) 0%, rgba(46,125,50,0.04) 100%); border: 1px solid rgba(46,125,50,0.18); border-left: 3px solid var(--accent, #2E7D32); border-radius: 0 10px 10px 0; padding: 14px 16px; margin-bottom: 16px; }
-        .pm-banner-ico { font-size: 22px; flex-shrink: 0; margin-top: 1px; }
-        .pm-banner-title { font-family: 'Libre Baskerville', serif; font-size: 14px; font-weight: 700; color: var(--deep, #0D2818); margin: 0 0 5px; }
-        .pm-banner-desc { font-family: 'Jost', sans-serif; font-size: 12.5px; color: var(--ink2, #2a3d2e); line-height: 1.6; margin: 0; }
-        .pm-readonly { width: 100%; border: 1.5px solid var(--rule, rgba(13,40,24,0.10)); border-radius: 9px; padding: 9px 13px; font-family: 'Inconsolata', monospace; font-size: 13px; color: var(--ink2, #2a3d2e); background: var(--surf, #F5F2EC); box-sizing: border-box; }
-        .pm-ai-questions { background: rgba(255, 193, 7, 0.06); border: 1px solid rgba(255, 193, 7, 0.25); border-radius: 10px; padding: 14px 16px; margin-top: 4px; }
-        .pm-ai-title { display: flex; align-items: center; gap: 8px; font-family: 'Jost', sans-serif; font-size: 12.5px; font-weight: 600; color: var(--ink, #1a2e1e); margin-bottom: 10px; }
-        .pm-ai-badge { font-family: 'Inconsolata', monospace; font-size: 9px; font-weight: 700; letter-spacing: 0.08em; background: rgba(255,193,7,0.25); color: #7a5c00; padding: 2px 7px; border-radius: 4px; }
-        .pm-ai-list { display: flex; flex-direction: column; gap: 8px; }
-        .pm-ai-q { display: flex; align-items: flex-start; gap: 8px; font-family: 'Jost', sans-serif; font-size: 12.5px; color: var(--ink2, #2a3d2e); line-height: 1.5; }
-        .pm-ai-q-label { font-family: 'Inconsolata', monospace; font-size: 10px; font-weight: 700; color: #7a5c00; background: rgba(255,193,7,0.20); padding: 2px 6px; border-radius: 4px; flex-shrink: 0; margin-top: 1px; }
-        .pm-error { display: flex; align-items: flex-start; gap: 9px; background: rgba(185,28,28,0.05); border: 1px solid rgba(185,28,28,0.18); border-left: 3px solid #b91c1c; border-radius: 0 8px 8px 0; padding: 11px 14px; margin-top: 14px; font-family: 'Jost', sans-serif; font-size: 13px; color: #b91c1c; line-height: 1.55; }
-        .pm-btn-primary { all: unset; cursor: pointer; display: inline-flex; align-items: center; gap: 7px; padding: 9px 22px; background: var(--accent, #2E7D32); color: #fff; border-radius: 9px; font-family: 'Jost', sans-serif; font-size: 13.5px; font-weight: 600; transition: background 0.15s, transform 0.12s, box-shadow 0.15s; box-shadow: 0 2px 10px rgba(46,125,50,0.25); -webkit-tap-highlight-color: transparent; white-space: nowrap; }
-        .pm-btn-primary:hover:not(:disabled) { background: #256427; box-shadow: 0 4px 16px rgba(46,125,50,0.30); }
-        .pm-btn-primary:active:not(:disabled) { transform: scale(0.98); }
-        .pm-btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
-        .pm-btn-ghost { all: unset; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; padding: 9px 16px; border-radius: 9px; font-family: 'Jost', sans-serif; font-size: 13.5px; font-weight: 500; color: var(--ink2, #2a3d2e); border: 1.5px solid var(--rule, rgba(13,40,24,0.14)); transition: background 0.14s, border-color 0.14s; -webkit-tap-highlight-color: transparent; }
-        .pm-btn-ghost:hover:not(:disabled) { background: var(--surf, #F5F2EC); border-color: rgba(13,40,24,0.22); }
-        .pm-btn-ghost:disabled { opacity: 0.45; cursor: not-allowed; }
-        .pm-spinner { display: inline-block; width: 14px; height: 14px; border: 2px solid rgba(255,255,255,0.30); border-top-color: #fff; border-radius: 50%; animation: pmSpin 0.75s linear infinite; flex-shrink: 0; }
-        @keyframes pmSpin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
-        @media (max-width: 599px) {
-          .pm-overlay { padding: 0; align-items: flex-end; }
-          .pm-shell { max-width: 100%; max-height: 96vh; border-radius: 20px 20px 0 0; animation: pmSlideUpMobile 0.32s cubic-bezier(0.22,1,0.36,1) both; }
-          @keyframes pmSlideUpMobile { from { opacity: 0; transform: translateY(100%); } to { opacity: 1; transform: translateY(0); } }
-          .pm-header { padding: 16px 18px 14px; }
-          .pm-title  { font-size: 15px; }
-          .pm-body   { padding: 16px 18px; }
-          .pm-footer { padding: 12px 18px; }
-          .pm-row    { grid-template-columns: 1fr; }
-          .pm-formats-grid { grid-template-columns: 1fr; }
-          .pm-btn-primary  { flex: 1; justify-content: center; }
-          .pm-btn-ghost    { padding: 9px 12px; }
-          .pm-dropzone     { padding: 20px 16px; }
-          .pm-dropzone-icon { font-size: 28px; }
-          .pm-tab { font-size: 11px; padding: 7px 6px; gap: 4px; }
-        }
-        @media (max-width: 400px) {
-          .pm-title { font-size: 14px; } .pm-subtitle { font-size: 9px; }
-          .pm-icon  { width: 34px; height: 34px; font-size: 16px; }
-          .pm-steps { padding: 10px 16px; } .pm-step { font-size: 11px; }
-        }
-      `}</style>
     </div>
   );
 };

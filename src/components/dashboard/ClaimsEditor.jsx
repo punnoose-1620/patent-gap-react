@@ -2,13 +2,7 @@ import { useState, useEffect } from 'react';
 import { patentApi } from '../../api/patentApi';
 
 // ── Shared style for the up/down/remove control buttons ──
-const controlBtnStyle = (disabled) => ({
-  background: 'var(--surf)', border: '1px solid var(--rule2)',
-  borderRadius: 4, padding: '4px 5px', cursor: disabled ? 'not-allowed' : 'pointer',
-  display: 'flex', alignItems: 'center', justifyContent: 'center',
-  color: disabled ? 'var(--rule2)' : 'var(--ink3)',
-  transition: 'all 0.15s',
-});
+const controlBtnStyle = (disabled) => `flex size-9 items-center justify-center rounded-full bg-press transition-colors ${disabled ? 'cursor-not-allowed text-edge' : 'cursor-pointer text-ink'}`;
 
 // ── Detect whether claims is v2 (object with numeric keys) ──
 const isV2Claims = (claims) => {
@@ -44,41 +38,17 @@ const getClaimTypes = (entries) => {
 const V2PairedGrid = ({ entries, onEdit }) => (
   <div>
     {/* ── Header row: labels, same 2-col grid as the rows below ── */}
-    <div style={{
-      display: 'grid',
-      gridTemplateColumns: '1fr 1fr',
-      gap: 24,
-      marginBottom: 14,
-    }}>
-      {['Original Claims', 'Market Language Claims'].map((label, i) => (
-        <div key={label} style={{
-          display: 'flex', alignItems: 'center',
-          justifyContent: i === 1 ? 'space-between' : 'flex-start',
-        }}>
-          <span style={{
-            display: 'inline-block',
-            border: '1.5px solid var(--rule2)',
-            borderRadius: 6,
-            padding: '4px 12px',
-            fontFamily: "'Inconsolata', monospace",
-            fontSize: 11, fontWeight: 700,
-            textTransform: 'uppercase', letterSpacing: '0.08em',
-            color: 'var(--ink2)',
-            background: 'var(--bg)',
-          }}>
+    <div className="mb-1 grid grid-cols-2 gap-5 max-sm:hidden">
+      {['Original claims', 'Market language claims'].map((label, i) => (
+        <div key={label} className={`flex items-center ${i === 1 ? 'justify-between' : 'justify-start'}`}>
+          <span className={`text-xs font-medium text-soft ${i === 1 ? 'pl-6' : ''}`}>
             {label}
           </span>
           {i === 1 && onEdit && (
             <button
               onClick={onEdit}
               title="Edit claims"
-              style={{
-                background: 'none', border: 'none', cursor: 'pointer',
-                padding: 4, borderRadius: 5, color: 'var(--ink3)',
-                display: 'flex', alignItems: 'center', transition: 'color 0.15s',
-              }}
-              onMouseEnter={e => e.currentTarget.style.color = 'var(--accent)'}
-              onMouseLeave={e => e.currentTarget.style.color = 'var(--ink3)'}
+              className="icon-btn"
             >
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none"
                 stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -96,39 +66,22 @@ const V2PairedGrid = ({ entries, onEdit }) => (
         new row every 2 items. Each row's height auto-sizes to its
         tallest cell, so left/right always line up per-claim without
         any JS height measurement. ── */}
-    <div style={{
-      display: 'grid',
-      gridTemplateColumns: '1fr 1fr',
-      gap: '0 24px',
-    }}>
+    <div className="grid grid-cols-2 gap-x-5 gap-y-3 max-sm:grid-cols-1">
       {entries.flatMap((entry, i) => {
         const isLast = i === entries.length - 1;
-        const cellStyle = {
-          fontSize: 13.5, color: 'var(--ink2)', lineHeight: 1.65,
-          padding: '10px 0',
-          borderBottom: isLast ? 'none' : '1px solid var(--rule2)',
-          margin: 0,
-        };
+        const cellStyle = `leading-[1.8] wrap-anywhere ${isLast ? '' : 'sm:border-b sm:border-b-line'}`;
         return [
-          <p key={`${entry.idx}-doc`} style={cellStyle}>
-            <span style={{
-              fontFamily: "'Inconsolata', monospace", fontSize: 10,
-              color: 'var(--ink3)', marginRight: 8,
-              textTransform: 'uppercase', letterSpacing: '0.08em',
-            }}>
+          <p key={`${entry.idx}-doc`} className={`${cellStyle} py-5 pr-5 max-sm:pb-1`}>
+            <span className="claim-no">
               {entry.idx + 1}.
             </span>
-            {entry.documented_claim || <em style={{ color: 'var(--ink3)' }}>—</em>}
+            {entry.documented_claim || <em className="text-soft">—</em>}
           </p>,
-          <p key={`${entry.idx}-market`} style={cellStyle}>
-            <span style={{
-              fontFamily: "'Inconsolata', monospace", fontSize: 10,
-              color: 'var(--ink3)', marginRight: 8,
-              textTransform: 'uppercase', letterSpacing: '0.08em',
-            }}>
+          <p key={`${entry.idx}-market`} className="self-start rounded-[18px] bg-tint px-6 py-5 leading-[1.8] wrap-anywhere max-sm:mb-4 max-sm:px-5">
+            <span className="claim-no">
               {entry.idx + 1}.
             </span>
-            {entry.market_language_claim || <em style={{ color: 'var(--ink3)' }}>—</em>}
+            {entry.market_language_claim || <em className="text-soft">—</em>}
           </p>,
         ];
       })}
@@ -150,25 +103,15 @@ const V2EditPanel = ({ entries, onCancel, onSave, saving }) => {
     setLocalEntries(prev => prev.map(e => e.idx === idx ? { ...e, [field]: value } : e));
 
   return (
-    <div style={{ marginTop: 16 }}>
-      <div style={{
-        fontFamily: "'Inconsolata', monospace", fontSize: 10,
-        textTransform: 'uppercase', letterSpacing: '0.10em',
-        color: 'var(--ink3)', marginBottom: 12,
-      }}>
+    <div className="mt-4">
+      <div className="text-xs text-soft mb-3">
         Editing claims
       </div>
 
       {/* ── Header labels, same 2-col grid as the rows below ── */}
-      <div style={{
-        display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12,
-        marginBottom: 10,
-      }}>
-        {['Original Claims', 'Market Language Claims'].map(label => (
-          <span key={label} style={{
-            fontFamily: "'Inconsolata', monospace", fontSize: 10, fontWeight: 700,
-            textTransform: 'uppercase', letterSpacing: '0.08em', color: 'var(--ink3)',
-          }}>
+      <div className="mb-2.5 grid grid-cols-2 gap-3 max-sm:hidden">
+        {['Original claims', 'Market language claims'].map(label => (
+          <span key={label} className="text-xs font-semibold text-soft">
             {label}
           </span>
         ))}
@@ -177,76 +120,49 @@ const V2EditPanel = ({ entries, onCancel, onSave, saving }) => {
       {/* ── Paired rows: doc textarea + market textarea per claim ──
           Emitted as flat siblings (not two nested loops) so grid
           auto-flow keeps them on the same row and the same height. */}
-      <div style={{
-        display: 'grid', gridTemplateColumns: '1fr 1fr',
-        gap: '10px 12px', marginBottom: 12,
-      }}>
+      <div className="mb-4 grid grid-cols-2 gap-3 max-sm:grid-cols-1">
         {localEntries.flatMap((entry) => {
-          const rowStyle = {
-            display: 'flex', gap: 8, alignItems: 'flex-start',
-            background: 'var(--surf2)', borderRadius: 8,
-            padding: '10px 12px', border: '1px solid var(--rule2)',
-            boxSizing: 'border-box', height: '100%',
-          };
+          const rowStyle = 'box-border flex h-full items-start gap-3 rounded-2xl bg-tint p-3.5';
           const badge = (
-            <span style={{
-              fontFamily: "'Inconsolata', monospace", fontSize: 10, fontWeight: 700,
-              color: 'var(--accent)', background: 'var(--acc-soft)',
-              borderRadius: 4, padding: '2px 6px', flexShrink: 0, marginTop: 2,
-              textTransform: 'uppercase', letterSpacing: '0.08em',
-            }}>
+            <span className="claim-no mt-2 shrink-0">
               {entry.idx + 1}
             </span>
           );
-          const taStyle = {
-            flex: 1, boxSizing: 'border-box',
-            padding: '6px 8px', fontSize: 13,
-            fontFamily: 'inherit', lineHeight: 1.65,
-            color: 'var(--ink)', background: 'var(--bg)',
-            border: '1.5px solid var(--rule2)',
-            borderRadius: 5, resize: 'vertical', outline: 'none',
-            transition: 'border-color 0.15s',
-            minHeight: '100%',
-          };
+          const taStyle = 'app-input min-h-full flex-1 resize-y py-2.5 leading-[1.7]';
           return [
-            <div key={`${entry.idx}-doc`} style={rowStyle}>
+            <div key={`${entry.idx}-doc`} className={rowStyle}>
               {badge}
               <textarea
                 value={entry.documented_claim || ''}
                 onChange={e => update(entry.idx, 'documented_claim', e.target.value)}
                 rows={3}
-                style={taStyle}
-                onFocus={e => e.target.style.borderColor = 'var(--accent)'}
-                onBlur={e  => e.target.style.borderColor = 'var(--rule2)'}
+                className={taStyle}
               />
             </div>,
-            <div key={`${entry.idx}-market`} style={rowStyle}>
+            <div key={`${entry.idx}-market`} className={rowStyle}>
               {badge}
               <textarea
                 value={entry.market_language_claim || ''}
                 onChange={e => update(entry.idx, 'market_language_claim', e.target.value)}
                 rows={3}
-                style={taStyle}
-                onFocus={e => e.target.style.borderColor = 'var(--accent)'}
-                onBlur={e  => e.target.style.borderColor = 'var(--rule2)'}
+                className={taStyle}
               />
             </div>,
           ];
         })}
       </div>
 
-      <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+      <div className="flex gap-2 items-center">
         <button
           onClick={() => onSave(localEntries)}
           disabled={saving}
-          className="btn-new"
-          style={{ opacity: saving ? 0.7 : 1, display: 'flex', alignItems: 'center', gap: 6 }}
+          className={`btn-new ${saving ? 'opacity-70' : 'opacity-100'}`}
         >
           {saving ? (
             <>
               <svg width="12" height="12" viewBox="0 0 24 24" fill="none"
                 stroke="currentColor" strokeWidth="2.5" strokeLinecap="round"
-                style={{ animation: 'spin 1s linear infinite' }}>
+                className="animate-spin">
                 <path d="M21 12a9 9 0 1 1-6.219-8.56"/>
               </svg>
               Saving…
@@ -261,8 +177,7 @@ const V2EditPanel = ({ entries, onCancel, onSave, saving }) => {
             </>
           )}
         </button>
-        <button onClick={onCancel} disabled={saving} className="btn-export"
-          style={{ opacity: saving ? 0.5 : 1 }}>
+        <button onClick={onCancel} disabled={saving} className={`btn-export ${saving ? 'opacity-50' : 'opacity-100'}`}>
           Cancel
         </button>
       </div>
@@ -319,66 +234,25 @@ const ClaimsEditorV2 = ({ caseId, initialClaims, onSave }) => {
   return (
   <div>
     {/* ── Tab bar ── */}
-    <div style={{ position: 'relative', marginBottom: 20 }}>
-      <div style={{
-        display: 'flex', gap: 0,
-        borderBottom: '1px solid var(--rule2)',
-        overflowX: 'auto', WebkitOverflowScrolling: 'touch',
-        maxWidth: '100%', minWidth: 0, boxSizing: 'border-box',
-      }}>
+    <div className="relative mb-4">
+      <div className="pill-tabs -mx-2">
         {claimTypes.map(type => (
         <button
           key={type}
           onClick={() => { setActiveType(type); setIsEditing(false); }}
-          style={{
-            display: 'flex', alignItems: 'center', gap: 7,
-            padding: '8px 16px',
-            background: 'none', border: 'none', cursor: 'pointer',
-            fontFamily: "'Inconsolata', monospace", fontSize: 11, fontWeight: 600,
-            textTransform: 'uppercase', letterSpacing: '0.08em',
-            color: currentType === type ? 'var(--accent)' : 'var(--ink3)',
-            borderBottom: currentType === type ? '2px solid var(--accent)' : '2px solid transparent',
-            marginBottom: -1,
-            transition: 'color 0.15s, border-color 0.15s',
-            whiteSpace: 'nowrap',
-            flexShrink: 0,
-          }}
+          className={`pill-tab${currentType === type ? ' active' : ''}`}
         >
-            {/* colored dot per tab */}
-            <span style={{
-              width: 6, height: 6, borderRadius: '50%', flexShrink: 0,
-              background: currentType === type ? 'var(--accent)' : 'var(--rule2)',
-              transition: 'background 0.15s',
-            }} />
             {type}
-            <span style={{
-              display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
-              minWidth: 18, height: 18, borderRadius: 99,
-              background: currentType === type ? 'var(--acc-soft)' : 'var(--surf2)',
-              color: currentType === type ? 'var(--accent)' : 'var(--ink3)',
-              fontSize: 10, fontWeight: 700, padding: '0 5px',
-              transition: 'background 0.15s, color 0.15s',
-            }}>
+            <span className="pill-count">
               {allEntries.filter(e => (e.claim_type || 'Other').trim() === type).length}
             </span>
           </button>
        ))}
       </div>
-
-      {claimTypes.length > 2 && (
-        <div style={{
-          position: 'absolute', top: 0, right: 0, bottom: 1,
-          width: 28, pointerEvents: 'none',
-          background: 'linear-gradient(to right, transparent, var(--bg, #fff) 85%)',
-        }} />
-      )}
     </div>
 
       {saveError && (
-        <p style={{
-          fontSize: 12, color: 'var(--red)', margin: '0 0 14px',
-          fontFamily: "'Inconsolata', monospace",
-        }}>
+        <p className="text-xs text-danger mb-3.5">
           ✗ {saveError}
         </p>
       )}
@@ -464,18 +338,11 @@ const ClaimsEditorV1 = ({ caseId, initialClaims, onSave }) => {
   // ── Read-only view ──
   if (!editing) {
     return (
-      <div style={{ position: 'relative' }}>
+      <div className="relative">
         <button
           onClick={startEdit}
           title="Edit claims"
-          style={{
-            position: 'absolute', top: 0, right: 0,
-            background: 'none', border: 'none', cursor: 'pointer',
-            padding: 4, borderRadius: 5, color: 'var(--ink3)',
-            display: 'flex', alignItems: 'center', transition: 'color 0.15s',
-          }}
-          onMouseEnter={e => e.currentTarget.style.color = 'var(--accent)'}
-          onMouseLeave={e => e.currentTarget.style.color = 'var(--ink3)'}
+          className="icon-btn absolute -top-1.5 right-0"
         >
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none"
             stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -484,7 +351,7 @@ const ClaimsEditorV1 = ({ caseId, initialClaims, onSave }) => {
           </svg>
         </button>
 
-        <div style={{ display: 'flex', flexDirection: 'column', paddingRight: 28 }}>
+        <div className="flex flex-col pr-10">
           {claims.map((claim, index) => {
             const parts        = claim.split('. ');
             const claimIndex   = parseInt(parts[0]);
@@ -493,17 +360,8 @@ const ClaimsEditorV1 = ({ caseId, initialClaims, onSave }) => {
               ? (claimIndex === 1 ? claimContent : `${claimIndex - 1}. ${claimContent}`)
               : claim;
             return (
-              <p key={index} style={{
-                fontSize: 13.5, color: 'var(--ink2)', lineHeight: 1.65,
-                padding: '8px 0',
-                borderBottom: index < claims.length - 1 ? '1px solid var(--rule2)' : 'none',
-                margin: 0,
-              }}>
-                <span style={{
-                  fontFamily: "'Inconsolata', monospace", fontSize: 10,
-                  color: 'var(--ink3)', marginRight: 8,
-                  textTransform: 'uppercase', letterSpacing: '0.08em',
-                }}>
+              <p key={index} className={`py-4 leading-[1.8] wrap-anywhere ${index < claims.length - 1 ? 'border-b border-b-line' : 'border-b-0'}`}>
+                <span className="claim-no">
                   {index + 1}.
                 </span>
                 {display}
@@ -511,7 +369,7 @@ const ClaimsEditorV1 = ({ caseId, initialClaims, onSave }) => {
             );
           })}
           {claims.length === 0 && (
-            <p style={{ fontSize: 13.5, color: 'var(--ink3)', margin: 0, fontStyle: 'italic' }}>
+            <p className="text-sm text-soft m-0 italic">
               No claims yet. Click edit to add claims.
             </p>
           )}
@@ -523,23 +381,14 @@ const ClaimsEditorV1 = ({ caseId, initialClaims, onSave }) => {
   // ── Edit view ──
   return (
     <div>
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 10, marginBottom: 12 }}>
+      <div className="flex flex-col gap-2.5 mb-3">
         {claims.map((claim, index) => (
-          <div key={index} style={{
-            display: 'flex', gap: 8, alignItems: 'flex-start',
-            background: 'var(--surf2)', borderRadius: 8,
-            padding: '10px 12px', border: '1px solid var(--rule2)',
-          }}>
-            <span style={{
-              fontFamily: "'Inconsolata', monospace", fontSize: 10, fontWeight: 700,
-              color: 'var(--accent)', background: 'var(--acc-soft)',
-              borderRadius: 4, padding: '2px 6px', flexShrink: 0, marginTop: 2,
-              textTransform: 'uppercase', letterSpacing: '0.08em',
-            }}>
+          <div key={index} className="flex items-start gap-3 rounded-2xl bg-tint p-3.5">
+            <span className="claim-no mt-2 shrink-0">
               {index + 1}
             </span>
             <textarea
-              className="claim-textarea"
+              className="claim-textarea app-input flex-1 resize-y py-2.5 leading-[1.7]"
               value={claim}
               onChange={e => updateClaim(index, e.target.value)}
               onKeyDown={e => {
@@ -547,37 +396,24 @@ const ClaimsEditorV1 = ({ caseId, initialClaims, onSave }) => {
                 if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { save(); return; }
               }}
               rows={3}
-              style={{
-                flex: 1, boxSizing: 'border-box',
-                padding: '6px 8px', fontSize: 13,
-                fontFamily: 'inherit', lineHeight: 1.65,
-                color: 'var(--ink)', background: 'var(--bg)',
-                border: '1.5px solid var(--rule2)',
-                borderRadius: 5, resize: 'vertical', outline: 'none',
-                transition: 'border-color 0.15s',
-              }}
-              onFocus={e => e.target.style.borderColor = 'var(--accent)'}
-              onBlur={e  => e.target.style.borderColor = 'var(--rule2)'}
             />
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 4, flexShrink: 0 }}>
+            <div className="flex flex-col gap-1 shrink-0">
               <button onClick={() => moveClaim(index, -1)} disabled={index === 0}
-                title="Move up" style={controlBtnStyle(index === 0)}>
+                title="Move up" className={controlBtnStyle(index === 0)}>
                 <svg width="10" height="10" viewBox="0 0 24 24" fill="none"
                   stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
                   <polyline points="18 15 12 9 6 15"/>
                 </svg>
               </button>
               <button onClick={() => moveClaim(index, 1)} disabled={index === claims.length - 1}
-                title="Move down" style={controlBtnStyle(index === claims.length - 1)}>
+                title="Move down" className={controlBtnStyle(index === claims.length - 1)}>
                 <svg width="10" height="10" viewBox="0 0 24 24" fill="none"
                   stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
                   <polyline points="6 9 12 15 18 9"/>
                 </svg>
               </button>
               <button onClick={() => removeClaim(index)} title="Remove claim"
-                style={{ ...controlBtnStyle(false), color: 'var(--red)', marginTop: 2 }}
-                onMouseEnter={e => e.currentTarget.style.background = 'var(--red-soft)'}
-                onMouseLeave={e => e.currentTarget.style.background = 'var(--surf)'}>
+                className={`text-danger! mt-0.5! hover:bg-danger-tint ${controlBtnStyle(false)}`}>
                 <svg width="10" height="10" viewBox="0 0 24 24" fill="none"
                   stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
                   <line x1="18" y1="6" x2="6" y2="18"/>
@@ -589,17 +425,7 @@ const ClaimsEditorV1 = ({ caseId, initialClaims, onSave }) => {
         ))}
       </div>
 
-      <button onClick={addClaim} style={{
-        display: 'flex', alignItems: 'center', gap: 6,
-        background: 'none', border: '1.5px dashed var(--rule2)',
-        borderRadius: 8, padding: '8px 14px', width: '100%',
-        justifyContent: 'center', cursor: 'pointer',
-        fontFamily: "'Inconsolata', monospace", fontSize: 11,
-        fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.08em',
-        color: 'var(--ink3)', marginBottom: 12, transition: 'all 0.15s',
-      }}
-        onMouseEnter={e => { e.currentTarget.style.borderColor = 'var(--accent)'; e.currentTarget.style.color = 'var(--accent)'; }}
-        onMouseLeave={e => { e.currentTarget.style.borderColor = 'var(--rule2)';  e.currentTarget.style.color = 'var(--ink3)';  }}
+      <button onClick={addClaim} className="mb-4 flex min-h-11 w-full items-center justify-center gap-2 rounded-2xl border border-dashed border-edge font-semibold text-soft transition-colors hover:border-navy hover:text-navy"
       >
         <svg width="12" height="12" viewBox="0 0 24 24" fill="none"
           stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
@@ -610,20 +436,18 @@ const ClaimsEditorV1 = ({ caseId, initialClaims, onSave }) => {
       </button>
 
       {saveError && (
-        <p style={{ fontSize: 12, color: 'var(--red)', margin: '0 0 10px',
-          fontFamily: "'Inconsolata', monospace" }}>
+        <p className="text-xs text-danger mb-2.5">
           ✗ {saveError}
         </p>
       )}
 
-      <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
-        <button onClick={save} disabled={saving} className="btn-new"
-          style={{ opacity: saving ? 0.7 : 1, display: 'flex', alignItems: 'center', gap: 6 }}>
+      <div className="flex gap-2 items-center">
+        <button onClick={save} disabled={saving} className={`btn-new ${saving ? 'opacity-70' : 'opacity-100'}`}>
           {saving ? (
             <>
               <svg width="12" height="12" viewBox="0 0 24 24" fill="none"
                 stroke="currentColor" strokeWidth="2.5" strokeLinecap="round"
-                style={{ animation: 'spin 1s linear infinite' }}>
+                className="animate-spin">
                 <path d="M21 12a9 9 0 1 1-6.219-8.56"/>
               </svg>
               Saving…
@@ -638,15 +462,10 @@ const ClaimsEditorV1 = ({ caseId, initialClaims, onSave }) => {
             </>
           )}
         </button>
-        <button onClick={cancel} disabled={saving} className="btn-export"
-          style={{ opacity: saving ? 0.5 : 1 }}>
+        <button onClick={cancel} disabled={saving} className={`btn-export ${saving ? 'opacity-50' : 'opacity-100'}`}>
           Cancel
         </button>
-        <span style={{
-          fontFamily: "'Inconsolata', monospace", fontSize: 10,
-          color: 'var(--ink3)', textTransform: 'uppercase',
-          letterSpacing: '0.08em', marginLeft: 'auto',
-        }}>
+        <span className="text-xs text-soft ml-auto">
           ⌘↵ save · esc cancel
         </span>
       </div>

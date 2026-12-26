@@ -26,19 +26,16 @@ const EditableInventorsRow = ({ caseId, initialValue, onSave }) => {
 
   if (!editing) {
     return (
-      <div className="pd-info-row" style={{ alignItems: 'center' }}>
+      <div className="pd-info-row pd-info-row--edit">
         <div className="pd-info-label-wrap">
-          <User size={13} color="var(--ink3)" style={{ flexShrink: 0 }} />
+          <User size={13} color="var(--color-soft)" className="shrink-0" />
           <span className="pd-info-label">Inventors</span>
         </div>
-        <span className="pd-info-value" style={{ flex: 1 }}>{value || 'Not specified'}</span>
+        <span className="pd-info-value flex-1">{value || 'Not specified'}</span>
         <button
           onClick={() => setEditing(true)}
           title="Edit inventors"
-          style={{ background: 'none', border: 'none', cursor: 'pointer', padding: '2px 4px',
-                   color: 'var(--ink3)', opacity: 0.5, borderRadius: 4, flexShrink: 0 }}
-          onMouseEnter={e => e.currentTarget.style.opacity = 1}
-          onMouseLeave={e => e.currentTarget.style.opacity = 0.5}
+          className="icon-btn"
         >
           <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -51,9 +48,9 @@ const EditableInventorsRow = ({ caseId, initialValue, onSave }) => {
   }
 
   return (
-    <div className="pd-info-row" style={{ flexDirection: 'column', gap: 8 }}>
+    <div className="grid gap-2 py-2.5">
       <div className="pd-info-label-wrap">
-        <User size={13} color="var(--ink3)" style={{ flexShrink: 0 }} />
+        <User size={13} color="var(--color-soft)" className="shrink-0" />
         <span className="pd-info-label">Inventors</span>
       </div>
       <input
@@ -62,19 +59,15 @@ const EditableInventorsRow = ({ caseId, initialValue, onSave }) => {
         onChange={e => setValue(e.target.value)}
         onKeyDown={e => { if (e.key === 'Enter') handleSave(); if (e.key === 'Escape') setEditing(false); }}
         placeholder="Jane Smith, John Doe"
-        style={{ fontSize: 13.5, padding: '5px 9px', border: '1px solid var(--rule2)',
-                 borderRadius: 6, background: 'var(--surf)', color: 'var(--ink)',
-                 width: '100%', boxSizing: 'border-box', outline: 'none' }}
+        className="app-input"
         autoFocus
       />
-      <div style={{ fontSize: 11, color: 'var(--ink3)' }}>Separate multiple inventors with commas</div>
-      <div style={{ display: 'flex', gap: 6 }}>
-        <button className="btn-new" onClick={handleSave} disabled={saving}
-                style={{ fontSize: 11, padding: '4px 12px', opacity: saving ? 0.6 : 1 }}>
+      <div className="text-xs text-soft">Separate multiple inventors with commas</div>
+      <div className="flex gap-1.5">
+        <button className={`btn-new btn-sm ${saving ? 'opacity-60' : 'opacity-100'}`} onClick={handleSave} disabled={saving}>
           {saving ? 'Saving…' : 'Save'}
         </button>
-        <button className="btn-export" onClick={() => setEditing(false)} disabled={saving}
-                style={{ fontSize: 11, padding: '4px 12px' }}>
+        <button className="btn-export btn-sm" onClick={() => setEditing(false)} disabled={saving}>
           Cancel
         </button>
       </div>

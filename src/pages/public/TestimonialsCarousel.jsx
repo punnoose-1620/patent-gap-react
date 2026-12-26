@@ -37,8 +37,6 @@ const TESTIMONIALS = [
     tag: 'Counsel, Intellectual Property',
     quote: "In biopharma we have many R&D intelligence tools, but none that automate patent infringement monitoring - Patent Gap AI directly addresses that gap.",
   },
-  
-  
 ]
 
 // ── Reusable Avatar component ──────────────────────────────────────────────
@@ -127,20 +125,23 @@ export default function TestimonialsCarousel() {
 
   return (
     <section
-      className="testimonials"
+      className="testimonials scroll-mt-[-20px] flex min-h-[calc(100svh+20px)] flex-col justify-center bg-cloud text-midnight"
       id="testimonials"
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
       aria-label="Practitioner testimonials"
     >
-      <div className="section-wrap">
+      <div className="mx-auto w-full max-w-320 px-[clamp(20px,4vw,32px)] pt-12 pb-7">
+       <div className="tc-panel">
 
         {/* ── HEADER ── */}
-        <div className="tc-header reveal">
+        <div className="tc-header">
+          <div className="absolute! inset-0" aria-hidden="true">
+            <video className="bgvid opacity-20" src="/media/clip-library.mp4" poster="/media/library.jpg" autoPlay muted loop playsInline />
+          </div>
           <div>
-            <div className="eyebrow">What Practitioners Say</div>
-            <h2 className="serif">Trusted by <em>IP Professionals</em></h2>
-            <p className="tc-subhead">
+            <h2 className="font-serif text-[clamp(32px,4vw,46px)] leading-[1.02] font-semibold">Trusted by IP Professionals</h2>
+            <p className="mt-3.5 max-w-130 text-sm text-paper/85">
               Insights from patent attorneys, IP counsel, and enforcement professionals
               who rely on Patent Gap AI in active practice.
             </p>
@@ -204,8 +205,6 @@ export default function TestimonialsCarousel() {
                     <span className="tc-quotemark tc-quotemark--close">&rdquo;</span>
                   </blockquote>
 
-                  <div className="tc-rule" />
-
                   <div className="tc-person">
                     {/* ── CARD AVATAR: image with initials fallback ── */}
                     <Avatar
@@ -214,10 +213,11 @@ export default function TestimonialsCarousel() {
                       alt={t.name}
                       className="tc-avatar"
                       width={96}        // ← add this
-                      height={96} 
+                      height={96}
                     />
                     <div className="tc-meta">
                       <span className="tc-name">{t.name}</span>
+                      <span className="tc-role">{t.role}</span>
                     </div>
                   </div>
                 </div>
@@ -274,6 +274,7 @@ export default function TestimonialsCarousel() {
           </div>
 
         </div>
+       </div>
       </div>
     </section>
   )

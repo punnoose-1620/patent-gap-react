@@ -128,47 +128,23 @@ const ContextEditor = ({ caseId, initialValue, onSave, matchToRef }) => {
     const clamped = clampPx != null && !expanded
 
     return (
-      <div ref={containerRef} style={{ position: 'relative' }}>
+      <div ref={containerRef} className="relative">
         <div
           ref={textWrapRef}
-          style={{
-            position: 'relative',
-            maxHeight: clamped ? clampPx : undefined,
-            overflow: clamped ? 'hidden' : undefined,
-            paddingRight: 32,
-          }}
+          className={`relative pr-9 ${clamped ? 'overflow-hidden' : ''}`} style={{ maxHeight: clamped ? clampPx : undefined }}
         >
-          <p style={{ fontSize: 13.5, color: 'var(--ink2)', lineHeight: 1.7, margin: 0 }}>
+          <p className="text-sm text-body leading-[1.7] m-0">
             {value || 'No description available.'}
           </p>
 
           {clamped && (
             <div
-              style={{
-                position: 'absolute',
-                left: 0,
-                right: 32,
-                bottom: 0,
-                paddingTop: 28,
-                background: 'linear-gradient(to bottom, rgba(245,242,236,0), var(--surf) 45%)',
-                pointerEvents: 'none',
-              }}
+              className="absolute left-0 right-9 bottom-0 pt-7 bg-linear-to-b from-tint/0 to-tint to-45% pointer-events-none"
             >
               <button
                 type="button"
                 onClick={() => setExpanded(true)}
-                style={{
-                  pointerEvents: 'auto',
-                  background: 'none',
-                  border: 'none',
-                  padding: 0,
-                  margin: 0,
-                  cursor: 'pointer',
-                  fontSize: 13.5,
-                  lineHeight: 1.7,
-                  color: 'var(--accent)',
-                  fontFamily: 'inherit',
-                }}
+                className="pointer-events-auto bg-transparent border-0 p-0 m-0 cursor-pointer link-gold p-0 text-sm"
               >
                 ..... see more
               </button>
@@ -180,18 +156,7 @@ const ContextEditor = ({ caseId, initialValue, onSave, matchToRef }) => {
           <button
             type="button"
             onClick={() => setExpanded(false)}
-            style={{
-              background: 'none',
-              border: 'none',
-              padding: '6px 0 0',
-              margin: 0,
-              cursor: 'pointer',
-              fontSize: 12,
-              color: 'var(--ink3)',
-              fontFamily: "'Inconsolata', monospace",
-              textTransform: 'uppercase',
-              letterSpacing: '0.08em',
-            }}
+            className="bg-transparent border-0 px-0 pt-1.5 pb-0 m-0 link-gold pt-2"
           >
             see less
           </button>
@@ -200,15 +165,7 @@ const ContextEditor = ({ caseId, initialValue, onSave, matchToRef }) => {
         <button
           onClick={startEdit}
           title="Edit description"
-          style={{
-            position: 'absolute', top: 0, right: 0,
-            background: 'none', border: 'none', cursor: 'pointer',
-            padding: 4, borderRadius: 5, color: 'var(--ink3)',
-            display: 'flex', alignItems: 'center',
-            transition: 'color 0.15s',
-          }}
-          onMouseEnter={e => e.currentTarget.style.color = 'var(--accent)'}
-          onMouseLeave={e => e.currentTarget.style.color = 'var(--ink3)'}
+          className="icon-btn absolute -top-1.5 -right-1"
         >
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none"
             stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -228,40 +185,26 @@ const ContextEditor = ({ caseId, initialValue, onSave, matchToRef }) => {
         onChange={e => setValue(e.target.value)}
         onKeyDown={handleKeyDown}
         rows={6}
-        style={{
-          width: '100%', boxSizing: 'border-box',
-          padding: '10px 12px', fontSize: 13.5,
-          fontFamily: 'inherit', lineHeight: 1.7,
-          color: 'var(--ink)', background: 'var(--bg)',
-          border: '1.5px solid var(--accent)',
-          borderRadius: 6, resize: 'vertical',
-          outline: 'none', marginBottom: 10,
-          boxShadow: '0 0 0 3px var(--acc-soft)',
-        }}
+        className="app-input mb-3 min-h-40 py-3 leading-[1.7]"
       />
 
       {saveError && (
-        <p style={{
-          fontSize: 12, color: 'var(--red)',
-          marginBottom: 8, margin: '0 0 8px',
-          fontFamily: "'Inconsolata', monospace",
-        }}>
+        <p className="text-xs text-danger mb-2 mb-2">
           ✗ {saveError}
         </p>
       )}
 
-      <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+      <div className="flex gap-2 items-center">
         <button
           onClick={save}
           disabled={saving}
-          className="btn-new"
-          style={{ opacity: saving ? 0.7 : 1, display: 'flex', alignItems: 'center', gap: 6 }}
+          className={`btn-new ${saving ? 'opacity-70' : 'opacity-100'}`}
         >
           {saving ? (
             <>
               <svg width="12" height="12" viewBox="0 0 24 24" fill="none"
                 stroke="currentColor" strokeWidth="2.5" strokeLinecap="round"
-                style={{ animation: 'spin 1s linear infinite' }}>
+                className="animate-spin">
                 <path d="M21 12a9 9 0 1 1-6.219-8.56"/>
               </svg>
               Saving…
@@ -280,17 +223,12 @@ const ContextEditor = ({ caseId, initialValue, onSave, matchToRef }) => {
         <button
           onClick={cancel}
           disabled={saving}
-          className="btn-export"
-          style={{ opacity: saving ? 0.5 : 1 }}
+          className={`btn-export ${saving ? 'opacity-50' : 'opacity-100'}`}
         >
           Cancel
         </button>
 
-        <span style={{
-          fontFamily: "'Inconsolata', monospace", fontSize: 10,
-          color: 'var(--ink3)', textTransform: 'uppercase', letterSpacing: '0.08em',
-          marginLeft: 'auto',
-        }}>
+        <span className="text-xs text-soft ml-auto">
           ⌘↵ save · esc cancel
         </span>
       </div>

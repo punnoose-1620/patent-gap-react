@@ -29,15 +29,6 @@ export function isAnalysisPartial(status) {
   return s === 'patent sources completed' || s === 'product sources completed';
 }
 
-/** Legacy-only: old runs that never set final Completed. */
-export function isLegacyAnalysisDone(status) {
-  const s = normalizeAnalysisStatus(status);
-  return (
-    s === 'patent sources completed' ||
-    s === 'product sources completed'
-  );
-}
-
 export function isAnalysisInFlight(status) {
   if (isAnalysisUnknown(status) || isAnalysisCompleted(status) || isAnalysisFailed(status) || isAnalysisPartial(status)) {
     return false;

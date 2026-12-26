@@ -92,7 +92,7 @@ const NAV_ITEMS = [
       },
       {
         icon: <Bug className="sb-icon" strokeWidth={1.5} />,
-        label: 'Report Bug',
+        label: 'Report a bug',
         id: 'report-bug',
         badge: null,
         externalUrl: BUG_REPORT_URL,
@@ -101,8 +101,24 @@ const NAV_ITEMS = [
   },
 ]
 
-export default function DashboardSidebar({ activeItem, onItemClick, isOpen, onClose, activeFolderId, onSelectFolder }) {
+// Menu entries kept in the code but not shown for now. Remove an id here to bring it back.
+const HIDDEN_ITEMS = ['monitoring', 'findings', 'reports', 'history', 'settings']
+
+// Shown under "Open cases" only while a patent is open (see PatentDetailPage)
+const CASE_LINKS = [
+  { id: 'overview', label: 'Patent detail', path: 'M6 3h9l4 4v14H6zM9 11h7M9 15h7M9 7h3' },
+  { id: 'matches', label: 'Findings', path: 'M12 4l9 16H3zM12 10v4M12 17v.5' },
+  { id: 'matrix', label: 'Claim matrix', path: 'M4 4h16v16H4zM4 10h16M4 15h16M10 4v16M15 4v16' },
+]
+
+export default function DashboardSidebar({ activeItem, onItemClick, isOpen, onClose, activeFolderId, onSelectFolder, caseTab, onCaseTab, caseMatches }) {
   const navigate = useNavigate()
+  // On pages other than the dashboard there is no folder handler:
+  // open the dashboard with that folder selected
+  const selectFolder = onSelectFolder || ((folderId) => {
+    onClose?.()
+    navigate('/dashboard', { state: { folderId } })
+  })
   //const user = useSelector((state) => state.auth.user)
   const [tooltip, setTooltip] = useState({ visible: false, x: 0, y: 0 })
   // In DashboardSidebar.jsx — replace the existing useSelector line
@@ -145,21 +161,11 @@ export default function DashboardSidebar({ activeItem, onItemClick, isOpen, onCl
       <aside className={`sidebar${isOpen ? ' open' : ''}`} id="sidebar">
         <Link to="/" className="sb-brand">
           <div className="sb-glyph">
-            <div style={{
-              width: 36, height: 36,
-              background: 'var(--deep)',
-              borderRadius: 8,
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              flexShrink: 0,
-            }}>
-              <img
-                src="/logo.png"
-                alt="Patent Gap AI"
-                style={{ width: 22, height: 22, objectFit: 'contain', display: 'block' }}
-              />
-            </div>
+            <img
+              src="/logo-white.png"
+              alt="Patent Gap AI"
+              className="block size-8 rounded-lg object-contain"
+            />
           </div>
           <div className="sb-wordmark">
             Patent Gap AI
@@ -169,14 +175,13 @@ export default function DashboardSidebar({ activeItem, onItemClick, isOpen, onCl
 
         <nav className="sb-nav">
           {NAV_ITEMS.map((section, si) => (
-            <div key={si}>
-              <span className="sb-label">{section.label}</span>
+            <div key={si} className={section.links.every(item => HIDDEN_ITEMS.includes(item.id)) ? 'hidden' : ''}>
+              <span className="sb-label">{section.label.charAt(0) + section.label.slice(1).toLowerCase()}</span>
               {section.links.map((item) => (
                 <button
                   key={item.id}
-                  className={`sb-link${activeItem === item.id ? ' active' : ''}`}
+                  className={`sb-link${activeItem === item.id ? ' active' : ''}${HIDDEN_ITEMS.includes(item.id) ? ' hidden!' : ''}`}
                   onClick={() => !item.wip && handleClick(item)}
-                  style={item.wip ? { cursor: 'not-allowed', opacity: 0.6, position: 'relative' } : { position: 'relative' }}
                   onMouseEnter={item.wip ? (e) => {
                     const rect = e.currentTarget.getBoundingClientRect()
                     setTooltip({ visible: true, x: rect.right + 8, y: rect.top + rect.height / 2 })
@@ -190,52 +195,46 @@ export default function DashboardSidebar({ activeItem, onItemClick, isOpen, onCl
                   )}
                 </button>
               ))}
-              {si < NAV_ITEMS.length - 1 && <div className="sb-hr" />}
-
-                  
+              {si === 0 && onCaseTab && (
+                <div className="sb-case">
+                  <span className="sb-label">Open cases</span>
+                  {CASE_LINKS.map((link) => (
+                    <button
+                      key={link.id}
+                      className={`sb-link${caseTab === link.id || (link.id === 'overview' && !CASE_LINKS.some(l => l.id === caseTab)) ? ' active' : ''}`}
+                      onClick={() => { onCaseTab(link.id); onClose() }}
+                    >
+                      <svg className="sb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+                        <path d={link.path} />
+                      </svg>
+                      {link.label}
+                      {link.id === 'matches' && caseMatches > 0 && <span className="sb-count">{caseMatches}</span>}
+                    </button>
+                  ))}
+                </div>
+              )}
             </div>
           ))}
-
-          <div className="sb-hr" />
-                  <FoldersNav activeFolderId={activeFolderId} onSelectFolder={onSelectFolder} />
+          <FoldersNav activeFolderId={activeFolderId} onSelectFolder={selectFolder} />
         </nav>
 
         {/* ✅ Bottom user section — clicking navigates to /profile */}
         <div className="sb-footer">
           <button
-            className="sb-user"
-            onClick={() => { onItemClick('profile'); onClose(); navigate('/profile'); }}
-            style={{
-              width: '100%',
-              background: 'none',
-              border: '1px solid transparent',   // ✅ always has border space, just invisible
-              cursor: 'pointer',
-              display: 'flex',
-              alignItems: 'center',
-              gap: 10,
-              padding: '8px 10px',
-              borderRadius: 8,
-              textAlign: 'left',
-              transition: 'border-color 0.15s',  // ✅ only animate the border
-            }}
-            onMouseEnter={e => e.currentTarget.style.borderColor = 'var(--rule)'}   // ✅ just outline
-            onMouseLeave={e => e.currentTarget.style.borderColor = 'transparent'}   // ✅ hide outline
+            className="flex w-full items-center gap-2.75 rounded-xl px-2.5 py-2 text-left transition-colors hover:bg-white/60"
+            onClick={() => { onItemClick('profile'); onClose(); navigate('/profile'); }}   // ✅ just outline   // ✅ hide outline
           >
             <div className="sb-avatar" title={displayName}>
               {initials}
             </div>
-            <div style={{ overflow: 'hidden' }}>
-              <div className="sb-uname" style={{
-                whiteSpace: 'nowrap',
-                overflow: 'hidden',
-                textOverflow: 'ellipsis',
-              }}>
+            <div className="overflow-hidden">
+              <div className="sb-uname whitespace-nowrap overflow-hidden text-ellipsis">
                 {displayName}
               </div>
               <div className="sb-urole">{displayRole}</div>
             </div>
             {/* ✅ small arrow hint */}
-            <svg style={{ marginLeft: 'auto', flexShrink: 0, opacity: 0.4 }}
+            <svg className="ml-auto shrink-0 text-soft"
               width="12" height="12" viewBox="0 0 24 24" fill="none"
               stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
               <polyline points="9 18 15 12 9 6"/>
@@ -246,20 +245,7 @@ export default function DashboardSidebar({ activeItem, onItemClick, isOpen, onCl
 
       {/* Global tooltip — outside sidebar, no clipping */}
       {tooltip.visible && (
-        <div style={{
-          position: 'fixed',
-          left: tooltip.x,
-          top: tooltip.y,
-          transform: 'translateY(-50%)',
-          background: '#2c2c2a',
-          color: '#d3d1c7',
-          fontSize: 11,
-          padding: '4px 8px',
-          borderRadius: 6,
-          whiteSpace: 'nowrap',
-          pointerEvents: 'none',
-          zIndex: 9999,
-        }}>
+        <div className="fixed -translate-y-1/2 bg-ink text-white text-xs py-1 px-2 rounded-lg whitespace-nowrap pointer-events-none z-9999" style={{ left: tooltip.x, top: tooltip.y }}>
           Under development
         </div>
       )}

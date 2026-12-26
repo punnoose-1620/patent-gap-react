@@ -23,13 +23,12 @@ const NotificationBell = ({ patents = [], onPatentClick }) => {
   }, []);
 
   return (
-    <div ref={ref} style={{ position: 'relative' }}>
+    <div ref={ref} className="relative">
       {/* ── Bell button ── */}
       <button
-        className="tn-icon"
+        className="tn-icon relative"
         aria-label="Notifications"
         onClick={() => setOpen(o => !o)}
-        style={{ position: 'relative' }}
       >
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
           <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
@@ -38,26 +37,7 @@ const NotificationBell = ({ patents = [], onPatentClick }) => {
 
         {/* Green count badge */}
         {count > 0 && (
-          <span style={{
-            position: 'absolute',
-            top: 1,
-            right: 1,
-            minWidth: 15,
-            height: 15,
-            borderRadius: 10,
-            background: '#16a34a',
-            color: '#fff',
-            fontSize: 9,
-            fontWeight: 700,
-            fontFamily: "'Inconsolata', monospace",
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            padding: '0 3px',
-            lineHeight: 1,
-            boxShadow: '0 0 0 2px var(--surface, #fff)',
-            pointerEvents: 'none',
-          }}>
+          <span className="absolute top-1 right-0.5 min-w-4.5 h-4.25 rounded-xl bg-bronze-dark text-white text-xs font-semibold flex items-center justify-center py-0 px-0.75 leading-none ring-2 ring-white pointer-events-none">
             {count > 99 ? '99+' : count}
           </span>
         )}
@@ -65,124 +45,45 @@ const NotificationBell = ({ patents = [], onPatentClick }) => {
 
       {/* ── Dropdown ── */}
       {open && (
-        <div style={{
-          position: 'absolute',
-          top: 'calc(100% + 10px)',
-          right: 0,
-          width: 320,
-          background: 'var(--surface, #fff)',
-          border: '1px solid var(--rule2, #e5e5e0)',
-          borderRadius: 10,
-          boxShadow: '0 8px 30px rgba(0,0,0,0.12)',
-          zIndex: 999,
-          overflow: 'hidden',
-        }}>
+        <div className="absolute top-[calc(100%_+_10px)] right-0 w-90 max-w-[calc(100vw-36px)] bg-white rounded-panel shadow-pop z-999 overflow-hidden">
           {/* Header */}
-          <div style={{
-            padding: '12px 16px',
-            borderBottom: '1px solid var(--rule2, #e5e5e0)',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-          }}>
-            <span style={{
-              fontFamily: "'Inconsolata', monospace",
-              fontSize: 10,
-              fontWeight: 700,
-              textTransform: 'uppercase',
-              letterSpacing: '0.10em',
-              color: 'var(--ink3, #8C8C84)',
-            }}>
+          <div className="py-3 px-4 border-b border-b-line flex items-center justify-between">
+            <span className="text-xs font-semibold text-soft">
               Notifications
             </span>
             {count > 0 && (
-              <span style={{
-                background: 'rgba(22,163,74,0.12)',
-                color: '#16a34a',
-                fontSize: 10,
-                fontWeight: 700,
-                fontFamily: "'Inconsolata', monospace",
-                padding: '2px 8px',
-                borderRadius: 20,
-              }}>
+              <span className="bg-gold-tint text-bronze-deep text-xs font-semibold py-0.5 px-2 rounded-sheet">
                 {count} update{count !== 1 ? 's' : ''}
               </span>
             )}
           </div>
 
           {/* Body */}
-          <div style={{ maxHeight: 340, overflowY: 'auto' }}>
+          <div className="max-h-85 overflow-y-auto">
             {count === 0 ? (
-              <div style={{
-                padding: '28px 16px',
-                textAlign: 'center',
-                color: 'var(--ink3, #8C8C84)',
-                fontSize: 13,
-              }}>
-                <div style={{ fontSize: 28, marginBottom: 8 }}>🔔</div>
-                No new updates
+              <div className="py-7 px-4 text-center text-soft text-sm">
+                                No new updates
               </div>
             ) : (
               updatedPatents.map((p, i) => (
                 <button
                   key={p.id}
                   onClick={() => { onPatentClick?.(p); setOpen(false); }}
-                  style={{
-                    width: '100%',
-                    display: 'flex',
-                    alignItems: 'flex-start',
-                    gap: 10,
-                    padding: '11px 16px',
-                    background: 'none',
-                    border: 'none',
-                    borderBottom: i < updatedPatents.length - 1 ? '1px solid var(--rule2, #e5e5e0)' : 'none',
-                    cursor: 'pointer',
-                    textAlign: 'left',
-                    transition: 'background 0.12s',
-                  }}
-                  onMouseEnter={e => e.currentTarget.style.background = 'var(--rule1, #f5f5f0)'}
-                  onMouseLeave={e => e.currentTarget.style.background = 'none'}
+                  className={`w-full flex items-start gap-2.5 py-2.75 px-4 bg-transparent border-0 cursor-pointer text-left transition-colors hover:bg-tint ${i < updatedPatents.length - 1 ? 'border-b border-b-line' : 'border-b-0'}`}
                 >
                   {/* Pulsing green dot */}
-                  <span style={{
-                    marginTop: 4,
-                    width: 7,
-                    height: 7,
-                    borderRadius: '50%',
-                    background: '#16a34a',
-                    flexShrink: 0,
-                    animation: 'notif-pulse 1.8s ease-in-out infinite',
-                  }} />
+                  <span className="mt-1 size-1.75 rounded-full bg-gold shrink-0 animate-pulse-dot" />
 
-                  <div style={{ flex: 1, minWidth: 0 }}>
-                    <div style={{
-                      fontSize: 13,
-                      fontWeight: 600,
-                      color: 'var(--ink1, #1a1a16)',
-                      whiteSpace: 'nowrap',
-                      overflow: 'hidden',
-                      textOverflow: 'ellipsis',
-                      marginBottom: 2,
-                    }}>
+                  <div className="flex-1 min-w-0">
+                    <div className="text-sm font-semibold text-ink whitespace-nowrap overflow-hidden text-ellipsis mb-0.5">
                       {p.title}
                     </div>
-                    <div style={{
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: 6,
-                    }}>
-                      <span style={{
-                        fontFamily: "'Inconsolata', monospace",
-                        fontSize: 10,
-                        color: 'var(--ink3, #8C8C84)',
-                      }}>
+                    <div className="flex items-center gap-1.5 whitespace-nowrap">
+                      <span className="text-xs text-soft">
                         {p.patentNumber}
                       </span>
-                      <span style={{ color: 'var(--rule2)', fontSize: 10 }}>·</span>
-                      <span style={{
-                        fontSize: 10,
-                        color: 'var(--ink3, #8C8C84)',
-                      }}>
+                      <span className="text-line text-xs">·</span>
+                      <span className="text-xs text-soft">
                         Updated {p.updatedAt}
                       </span>
                     </div>
@@ -190,19 +91,8 @@ const NotificationBell = ({ patents = [], onPatentClick }) => {
 
                   {/* Risk pill if applicable */}
                   {(p.riskLevel === 'high' || p.riskLevel === 'medium') && (
-                    <span style={{
-                      fontSize: 9,
-                      fontWeight: 700,
-                      fontFamily: "'Inconsolata', monospace",
-                      textTransform: 'uppercase',
-                      letterSpacing: '0.06em',
-                      padding: '2px 7px',
-                      borderRadius: 20,
-                      flexShrink: 0,
-                      background: p.riskLevel === 'high' ? 'rgba(185,28,28,0.10)' : 'rgba(140,140,132,0.12)',
-                      color: p.riskLevel === 'high' ? '#B91C1C' : '#8C8C84',
-                    }}>
-                      {p.riskLevel === 'high' ? 'High Risk' : 'Med Risk'}
+                    <span className={`text-xs font-semibold py-0.5 px-1.75 rounded-full shrink-0 ${p.riskLevel === 'high' ? 'bg-danger-tint' : 'bg-soft/12'} ${p.riskLevel === 'high' ? 'text-danger' : 'text-soft'}`}>
+                      {p.riskLevel === 'high' ? 'High Similarity' : 'Med Similarity'}
                     </span>
                   )}
                 </button>
@@ -212,16 +102,8 @@ const NotificationBell = ({ patents = [], onPatentClick }) => {
 
           {/* Footer */}
           {count > 0 && (
-            <div style={{
-              padding: '10px 16px',
-              borderTop: '1px solid var(--rule2, #e5e5e0)',
-              textAlign: 'center',
-            }}>
-              <span style={{
-                fontSize: 11,
-                color: 'var(--ink3, #8C8C84)',
-                fontFamily: "'Inconsolata', monospace",
-              }}>
+            <div className="py-2.5 px-4 border-t border-t-line text-center">
+              <span className="text-xs text-soft">
                 Click a patent to view details
               </span>
             </div>
@@ -229,12 +111,6 @@ const NotificationBell = ({ patents = [], onPatentClick }) => {
         </div>
       )}
 
-      <style>{`
-        @keyframes notif-pulse {
-          0%, 100% { opacity: 1; transform: scale(1); }
-          50%       { opacity: 0.5; transform: scale(0.7); }
-        }
-      `}</style>
     </div>
   );
 };

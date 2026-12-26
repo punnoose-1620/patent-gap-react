@@ -4,7 +4,7 @@
 // ===========================
 
 //import { Clock, ArrowLeft, FileText, Calendar, User, Tag, Download, Trash2, RefreshCw, Search } from 'lucide-react';
-import { Clock, ArrowLeft, FileText, Calendar, User, Tag, Download, Trash2, RefreshCw, Search, Info } from 'lucide-react';
+import { Clock, ArrowLeft, FileText, Calendar, User, Tag, Download, Trash2, RefreshCw, Search, Info, ShoppingCart, AlertTriangle } from 'lucide-react';
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { useStore } from '../../hooks/useStore';
 import { useLocation, useNavigate, useSearchParams, Link } from 'react-router-dom';
@@ -68,9 +68,9 @@ const formatTimeAgo = (dateString) => {
 };
 
 const selectMainColor = (score) => {
-  if (score >= 0.9) return '#B22222';
+  if (score >= 0.9) return 'var(--color-danger)';
   if (score >= 0.7) return '#FFA500';
-  return '#2E7D32';
+  return 'var(--color-navy)';
 };
 
 const getRiskTerm = (score) => {
@@ -302,17 +302,6 @@ const getAnalysisStatusLabel = (status) => {
   return getAnalysisProgressMessage(status).title;
 };
 
-const StatusPill = ({ status }) => {
-  const s   = String(status || '').toLowerCase();
-  const cls = s === 'expired' ? 'expired' : s === 'abandoned' ? 'abandoned' : 'patented';
-  return (
-    <span className={`pd-badge ${cls}`}>
-      <span className="pd-badge-dot" />
-      {status || 'Patented'}
-    </span>
-  );
-};
-
 const InfoRowTooltip = ({ text }) => {
   const [visible, setVisible] = useState(false);
   const wrapRef = useRef(null);
@@ -354,46 +343,17 @@ const InfoRowTooltip = ({ text }) => {
   return (
     <span
       ref={wrapRef}
-      style={{ position: 'relative', display: 'inline-flex', alignItems: 'center' }}
+      className="relative inline-flex items-center"
       {...hoverHandlers}
     >
-      <Info size={13} color="var(--accent)" style={{ cursor: 'help', flexShrink: 0, opacity: 0.85 }} />
+      <Info size={13} color="var(--color-navy)" className="cursor-help shrink-0 opacity-85" />
       {visible && (
         <span
-          style={{
-            position: 'absolute',
-            bottom: '130%',
-            left: '50%',
-            transform: 'translateX(-50%)',
-            background: 'var(--accent)',
-            color: '#fff',
-            fontSize: 11.5,
-            lineHeight: 1.4,
-            padding: '7px 10px',
-            borderRadius: 6,
-            whiteSpace: 'normal',
-            width: 220,
-            maxWidth: '60vw',
-            textAlign: 'left',
-            zIndex: 20,
-            boxShadow: '0 4px 14px rgba(46,125,50,0.28)',
-            fontFamily: "'Inconsolata', monospace",
-            letterSpacing: '0.01em',
-          }}
+          className="absolute bottom-[130%] left-1/2 -translate-x-1/2 bg-navy text-white text-xs leading-[1.4] py-1.75 px-2.5 rounded-lg whitespace-normal w-55 max-w-[60vw] text-left z-20 shadow-pop"
         >
           {text}
           <span
-            style={{
-              position: 'absolute',
-              top: '100%',
-              left: '50%',
-              transform: 'translateX(-50%)',
-              width: 0,
-              height: 0,
-              borderLeft: '5px solid transparent',
-              borderRight: '5px solid transparent',
-              borderTop: '5px solid var(--accent)',
-            }}
+            className="absolute top-full left-1/2 -translate-x-1/2 size-0 border-l-5 border-l-transparent border-r-5 border-r-transparent border-t-5 border-t-navy"
           />
         </span>
       )}
@@ -404,7 +364,7 @@ const InfoRowTooltip = ({ text }) => {
 const InfoRow = ({ icon: Icon, label, value, tooltip }) => (
   <div className="pd-info-row">
     <div className="pd-info-label-wrap">
-      <Icon size={13} color="var(--ink3)" style={{ flexShrink: 0 }} />
+      <Icon size={13} color="var(--color-soft)" className="shrink-0" />
       <span className="pd-info-label">{label}</span>
       <InfoRowTooltip text={tooltip} />
     </div>
@@ -414,21 +374,13 @@ const InfoRow = ({ icon: Icon, label, value, tooltip }) => (
 
 
 
-const SectionCard = ({ title, eyebrow, icon: Icon, children, actions, tooltip }) => (
-  <div style={{ marginBottom: 20 }}>
-    <div className="sec-hd" style={{ marginBottom: 12 }}>
+const SectionCard = ({ title, eyebrow, children, actions, tooltip }) => (
+  <div className="pd-panel">
+    <div className="sec-hd">
       <div className="sec-hd-left">
-        <div className="sec-ico">
-          {Icon && <Icon size={16} color="var(--accent)" strokeWidth={1.5} />}
-        </div>
         <div>
-          {eyebrow && (
-            <div className="sec-eye">
-              <div className="live-dot" />
-              {eyebrow}
-            </div>
-          )}
-          <div className="sec-title" style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+          {eyebrow && <div className="sec-eye">{eyebrow}</div>}
+          <div className="sec-title flex items-center gap-1.5">
             {title}
             {tooltip && <InfoRowTooltip text={tooltip} />}
           </div>
@@ -436,9 +388,54 @@ const SectionCard = ({ title, eyebrow, icon: Icon, children, actions, tooltip })
       </div>
       {actions && <div className="sec-hd-right">{actions}</div>}
     </div>
-    <div className="pd-card-body">{children}</div>
+    {children}
   </div>
 );
+
+// Display only: the 3 matches with the highest similarity. Hidden when there are no matches.
+// Same rules as the full list: the score shows above 50, the level comes from riskLevel.
+const TOP_MATCHES = 3;
+const TopMatches = ({ matches, onSelect, onViewAll }) => {
+  if (!matches.length) return null;
+  const top = [...matches].sort((a, b) => (b.score ?? 0) - (a.score ?? 0)).slice(0, TOP_MATCHES);
+
+  return (
+    <section className="pd-panel pd-top" aria-label="Highest matches">
+      <div className="sec-hd">
+        <div className="sec-title">Highest matches</div>
+        <span className="text-xs text-soft">{top.length} of {matches.length}</span>
+      </div>
+      {top.map((m, i) => (
+        <div key={i} className={`pd-top-row edge-card edge-${['high', 'medium'].includes(m.riskLevel) ? m.riskLevel : 'low'}`}>
+          <div className="min-w-0">
+            <div className="pd-top-name">
+              <span className="pd-top-title" title={m.title}>{m.title}</span>
+              {m.score > 50 && <b title="Overlap score">{m.score}%</b>}
+            </div>
+            {m.score > 50 && (
+              <div className="sim-track" aria-hidden="true">
+                <div className={`sim-fill ${m.riskLevel}`} style={{ width: `${m.score}%` }} />
+                <i className="left-[70%]" />
+                <i className="left-[90%]" />
+              </div>
+            )}
+            <div className="text-xs text-soft">
+              {m.type === 'product' ? 'Product' : 'Patent'}, {m.riskLevel} similarity
+            </div>
+          </div>
+          <button type="button" className="link-gold" aria-label={`Review ${m.title}`} onClick={() => onSelect(m)}>
+            Review
+          </button>
+        </div>
+      ))}
+      {matches.length > TOP_MATCHES && (
+        <button type="button" className="btn-export pd-top-all" onClick={onViewAll}>
+          View all {matches.length} matches
+        </button>
+      )}
+    </section>
+  );
+};
 
 const SourceInfoModal = ({ matches, onClose }) => {
   const wrapRef = useRef(null);
@@ -464,48 +461,24 @@ const SourceInfoModal = ({ matches, onClose }) => {
     <div
       onClick={(e) => { if (e.target === wrapRef.current) onClose(); }}
       ref={wrapRef}
-      style={{
-        position: 'fixed', inset: 0, zIndex: 100,
-        background: 'rgba(20,20,18,0.45)',
-        display: 'flex', alignItems: 'center', justifyContent: 'center',
-        padding: 20,
-      }}
+      className="fixed inset-0 z-1000 bg-ink/45 flex items-center justify-center p-5"
     >
       <div
-        style={{
-          background: 'var(--surf)', borderRadius: 12,
-          width: '100%', maxWidth: 640, maxHeight: '80vh',
-          display: 'flex', flexDirection: 'column',
-          boxShadow: '0 12px 40px rgba(0,0,0,0.25)',
-          overflow: 'hidden',
-        }}
+        className="bg-white rounded-sheet w-full max-w-160 max-h-[80vh] flex flex-col shadow-modal overflow-hidden"
       >
         {/* Header */}
-        <div style={{
-          display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-          padding: '16px 20px', borderBottom: '1px solid var(--rule2)', flexShrink: 0,
-        }}>
+        <div className="flex items-center justify-between py-4 px-5 border-b border-b-line shrink-0">
           <div>
-            <div style={{
-              fontFamily: "'Inconsolata', monospace", fontSize: 10,
-              textTransform: 'uppercase', letterSpacing: '0.10em', color: 'var(--ink3)',
-              marginBottom: 2,
-            }}>
+            <div className="text-xs text-soft mb-0.5">
               Infringement Analysis
             </div>
-            <div style={{ fontSize: 16, fontWeight: 700, color: 'var(--ink)' }}>
-              Source Info · {rows.length} match{rows.length !== 1 ? 'es' : ''}
+            <div className="text-lg font-semibold text-navy">
+              Source info · {rows.length} match{rows.length !== 1 ? 'es' : ''}
             </div>
           </div>
           <button
             onClick={onClose}
-            style={{
-              background: 'none', border: 'none', cursor: 'pointer',
-              padding: 6, borderRadius: 6, color: 'var(--ink3)',
-              display: 'flex', alignItems: 'center',
-            }}
-            onMouseEnter={e => e.currentTarget.style.color = 'var(--ink)'}
-            onMouseLeave={e => e.currentTarget.style.color = 'var(--ink3)'}
+            className="bg-transparent border-0 cursor-pointer p-1.5 rounded-lg text-soft flex items-center hover:text-ink"
           >
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
               strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -515,9 +488,9 @@ const SourceInfoModal = ({ matches, onClose }) => {
         </div>
 
         {/* Body */}
-        <div style={{ overflowY: 'auto', padding: '4px 0' }}>
+        <div className="overflow-y-auto py-1 px-0">
           {rows.length === 0 ? (
-            <p style={{ padding: '24px 20px', fontSize: 13.5, color: 'var(--ink3)', fontStyle: 'italic', margin: 0 }}>
+            <p className="py-6 px-5 text-sm text-soft italic m-0">
               No matches available.
             </p>
           ) : (
@@ -529,7 +502,7 @@ const SourceInfoModal = ({ matches, onClose }) => {
                     <th>Name</th>
                     <th>Type</th>
                     <th>Source</th>
-                    <th style={{ textAlign: 'right' }}>Overlap</th>
+                    <th className="text-right">Overlap</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -542,7 +515,7 @@ const SourceInfoModal = ({ matches, onClose }) => {
                         </span>
                       </td>
                       <td>{r.source}</td>
-                      <td style={{ textAlign: 'right', fontFamily: "'Inconsolata', monospace", fontWeight: 600 }}>
+                      <td className="text-right font-semibold">
                         {r.score}%
                       </td>
                     </tr>
@@ -556,15 +529,15 @@ const SourceInfoModal = ({ matches, onClose }) => {
                   <div key={i} className="src-info-card">
                     <div className="src-info-card-top">
                       <span className="src-info-name">{r.name}</span>
-                      <span style={{ fontFamily: "'Inconsolata', monospace", fontWeight: 600, fontSize: 12, color: 'var(--accent)' }}>
+                      <span className="font-semibold text-xs text-navy">
                         {r.score}%
                       </span>
                     </div>
-                    <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
+                    <div className="flex gap-1.5 items-center">
                       <span className="pd-type-pill" data-type={r.type === 'Product' ? 'product' : 'patent'}>
                         {r.type}
                       </span>
-                      <span style={{ fontSize: 12, color: 'var(--ink3)' }}>{r.source}</span>
+                      <span className="text-xs text-soft">{r.source}</span>
                     </div>
                   </div>
                 ))}
@@ -587,42 +560,32 @@ const ExportKindModal = ({ kind, onKindChange, counts, exporting, error, onExpor
   }, [onClose, exporting]);
 
   const options = [
-    { key: 'patent',  icon: '📄', label: 'Patent Report',  desc: 'Infringing patents found for this case', count: counts.patent  },
-    { key: 'product', icon: '🛒', label: 'Product Report', desc: 'Infringing products found for this case', count: counts.product },
+    { key: 'patent',  icon: <FileText size={22} strokeWidth={1.5} />, label: 'Patent report',  desc: 'Infringing patents found for this case', count: counts.patent  },
+    { key: 'product', icon: <ShoppingCart size={22} strokeWidth={1.5} />, label: 'Product report', desc: 'Infringing products found for this case', count: counts.product },
   ];
 
   return (
     <div
       ref={wrapRef}
       onClick={(e) => { if (e.target === wrapRef.current && !exporting) onClose(); }}
-      style={{
-        position: 'fixed', inset: 0, zIndex: 110,
-        background: 'rgba(20,20,18,0.45)',
-        display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 20,
-      }}
+      className="fixed inset-0 z-1000 bg-ink/45 flex items-center justify-center p-5"
     >
       <div
         role="dialog"
         aria-modal="true"
         aria-label="Export report"
-        style={{
-          background: 'var(--surf)', borderRadius: 12, width: '100%', maxWidth: 460,
-          boxShadow: '0 12px 40px rgba(0,0,0,0.25)', overflow: 'hidden',
-        }}
+        className="bg-white rounded-sheet w-full max-w-115 shadow-modal overflow-hidden"
       >
-        <div style={{ padding: '16px 20px', borderBottom: '1px solid var(--rule2)' }}>
-          <div style={{
-            fontFamily: "'Inconsolata', monospace", fontSize: 10,
-            textTransform: 'uppercase', letterSpacing: '0.10em', color: 'var(--ink3)', marginBottom: 2,
-          }}>
-            Export Case
+        <div className="py-4 px-5 border-b border-b-line">
+          <div className="text-xs text-soft mb-0.5">
+            Export case
           </div>
-          <div style={{ fontSize: 16, fontWeight: 700, color: 'var(--ink)' }}>
+          <div className="text-lg font-semibold text-navy">
             Which report do you want to export?
           </div>
         </div>
 
-        <div style={{ padding: '16px 20px', display: 'flex', flexDirection: 'column', gap: 10 }}>
+        <div className="py-4 px-5 flex flex-col gap-2.5">
           {options.map(opt => {
             const selected = kind === opt.key;
             return (
@@ -631,65 +594,43 @@ const ExportKindModal = ({ kind, onKindChange, counts, exporting, error, onExpor
                 type="button"
                 disabled={exporting}
                 onClick={() => onKindChange(opt.key)}
-                style={{
-                  display: 'flex', alignItems: 'center', gap: 12, textAlign: 'left',
-                  padding: '12px 14px', borderRadius: 10, cursor: exporting ? 'not-allowed' : 'pointer',
-                  background: selected ? 'var(--acc-soft)' : 'var(--bg, #fff)',
-                  border: `1.5px solid ${selected ? 'var(--accent)' : 'var(--rule2)'}`,
-                  transition: 'background 0.15s, border-color 0.15s',
-                }}
+                className={`flex items-center gap-3 text-left py-3 px-3.5 rounded-xl transition-colors ${exporting ? 'cursor-not-allowed' : 'cursor-pointer'} ${selected ? 'bg-press' : 'bg-white'}`} style={{ border: `1.5px solid ${selected ? 'var(--color-navy)' : 'var(--color-line)'}` }}
               >
-                <span style={{ fontSize: 22 }}>{opt.icon}</span>
-                <span style={{ flex: 1, minWidth: 0 }}>
-                  <span style={{ display: 'block', fontSize: 14, fontWeight: 700, color: 'var(--ink)' }}>
+                <span className="text-xl">{opt.icon}</span>
+                <span className="flex-1 min-w-0">
+                  <span className="block text-sm font-semibold text-ink">
                     {opt.label}
                   </span>
-                  <span style={{ display: 'block', fontSize: 12, color: 'var(--ink3)', marginTop: 2 }}>
+                  <span className="block text-xs text-soft mt-0.5">
                     {opt.desc}
                   </span>
                 </span>
-                <span style={{
-                  fontFamily: "'Inconsolata', monospace", fontSize: 11, fontWeight: 700,
-                  color: selected ? 'var(--accent)' : 'var(--ink3)',
-                  background: selected ? 'var(--surf)' : 'var(--surf2)',
-                  padding: '2px 8px', borderRadius: 99,
-                }}>
+                <span className={`text-xs font-semibold py-0.5 px-2 rounded-full ${selected ? 'text-navy' : 'text-soft'} ${selected ? 'bg-tint' : 'bg-press'}`}>
                   {opt.count}
                 </span>
-                <span style={{
-                  width: 16, height: 16, borderRadius: '50%', flexShrink: 0,
-                  border: `2px solid ${selected ? 'var(--accent)' : 'var(--ink3)'}`,
-                  background: selected ? 'radial-gradient(var(--accent) 45%, transparent 50%)' : 'transparent',
-                }} />
+                <span className="size-4 rounded-full shrink-0" style={{ border: `2px solid ${selected ? 'var(--color-navy)' : 'var(--color-soft)'}`, background: selected ? 'radial-gradient(var(--color-navy) 45%, transparent 50%)' : 'transparent' }} />
               </button>
             );
           })}
 
           {error && (
-            <div style={{
-              background: 'var(--red-soft)', border: '1px solid rgba(185,28,28,0.20)',
-              borderRadius: 8, padding: '9px 12px', fontSize: 12.5, color: 'var(--red)',
-            }}>
+            <div className="bg-danger-tint border border-danger/20 rounded-xl py-2.25 px-3 text-xs text-danger">
               {error}
             </div>
           )}
         </div>
 
-        <div style={{
-          display: 'flex', justifyContent: 'flex-end', gap: 10,
-          padding: '12px 20px', borderTop: '1px solid var(--rule2)',
-        }}>
+        <div className="flex justify-end gap-2.5 py-3 px-5 border-t border-t-line">
           <button className="btn-export" onClick={onClose} disabled={exporting}>
             Cancel
           </button>
           <button
-            className="btn-new"
+            className={`btn-new ${exporting ? 'opacity-70' : 'opacity-100'}`}
             onClick={onExport}
             disabled={exporting || !kind}
-            style={{ opacity: exporting ? 0.7 : 1, display: 'flex', alignItems: 'center', gap: 6 }}
           >
             {exporting ? (
-              <><RefreshCw size={13} style={{ animation: 'spin 1s linear infinite' }} /> Exporting…</>
+              <><RefreshCw size={13} className="animate-spin" /> Exporting…</>
             ) : (
               <><Download size={13} /> Export PDF</>
             )}
@@ -702,7 +643,17 @@ const ExportKindModal = ({ kind, onKindChange, counts, exporting, error, onExpor
 
 
 
+// Tabs on the patent page. They only show or hide sections that were on the page before.
+const DETAIL_TABS = [
+  { id: 'overview',  label: 'Overview' },
+  { id: 'claims',    label: 'Claims' },
+  { id: 'matches',   label: 'Potential matches' },
+  { id: 'matrix',    label: 'Claim matrix' },
+  { id: 'documents', label: 'Documents' },
+];
+
 const PatentDetailPage = () => {
+  const [detailTab, setDetailTab] = useState('overview');
   const location = useLocation();
   const navigate  = useNavigate();
   const dispatch  = useDispatch();
@@ -1098,8 +1049,7 @@ console.log('🔢 standard patent (entry_id, no nested infringements[]):',
       if (Object.keys(chart).length > 0) {
         setCaseData(prev => (prev ? { ...prev, claimsChart: chart } : prev));
       }
-      setChartLoading(false);
-      return;
+      // Continue to the chart API so feature_matrix is always generated.
     }
 
     console.log('🟡 needsInfringementChartApi = TRUE → calling API (non-blocking)');
@@ -1107,7 +1057,7 @@ console.log('🔢 standard patent (entry_id, no nested infringements[]):',
     try {
       const chartPromise = patentApi.getInfringementChart(caseId);
       const timeoutPromise = new Promise((_, reject) =>
-        setTimeout(() => reject(new Error('Chart timeout')), 60000)
+        setTimeout(() => reject(new Error('Chart timeout')), 300000)
       );
       const chart = await Promise.race([chartPromise, timeoutPromise]);
       console.log('📊 chart output:', JSON.stringify(chart, null, 2));
@@ -1588,14 +1538,13 @@ useEffect(() => {
       <div className="dash-shell">
         <DashboardSidebar activeItem={activeItem} onItemClick={setActiveItem} isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} />
         <main className="dash-main">
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '100vh' }}>
-            <div style={{ textAlign: 'center' }}>
-              <div style={{ width: 36, height: 36, border: '3px solid var(--rule2)', borderTop: '3px solid var(--accent)', borderRadius: '50%', animation: 'spin 1s linear infinite', margin: '0 auto 12px' }} />
-              <p style={{ fontSize: 14, color: 'var(--ink3)' }}>Loading case details...</p>
+          <div className="flex min-h-[70vh] items-center justify-center">
+            <div className="text-center">
+              <div className="size-9 border-3 border-line border-t-3 border-t-navy rounded-full animate-spin mx-auto mt-0 mb-3" />
+              <p className="text-sm text-soft">Loading case details...</p>
             </div>
           </div>
         </main>
-        <style>{`@keyframes spin { from{transform:rotate(0deg)} to{transform:rotate(360deg)} }`}</style>
       </div>
     );
   }
@@ -1608,27 +1557,27 @@ useEffect(() => {
         <div className="dash-shell">
           <DashboardSidebar activeItem={activeItem} onItemClick={setActiveItem} isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} />
           <main className="dash-main">
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '100vh', flexDirection: 'column', gap: 16, padding: '0 20px', textAlign: 'center' }}>
+            <div className="flex min-h-[70vh] items-center justify-center flex-col gap-4 py-0 px-5 text-center">
               
               {/* Icon */}
-              <div style={{ fontSize: 40 }}>
-                {isTimeout ? '⏱️' : '⚠️'}
+              <div className="text-danger">
+                {isTimeout ? <Clock size={36} strokeWidth={1.5} /> : <AlertTriangle size={36} strokeWidth={1.5} />}
               </div>
 
               {/* Title */}
-              <h2 style={{ fontSize: 22, fontWeight: 700, color: 'var(--ink)', margin: 0 }}>
+              <h2 className="text-xl font-semibold text-ink m-0">
                 {isTimeout ? 'Server is taking too long' : 'Failed to load case'}
               </h2>
 
               {/* Message */}
-              <p style={{ color: 'var(--ink3)', fontSize: 14, margin: 0, maxWidth: 360 }}>
+              <p className="text-soft text-sm m-0 max-w-90">
                 {isTimeout
                   ? 'The server may be waking up from sleep. Please wait a moment and try again.'
                   : pageError}
               </p>
 
               {/* Buttons */}
-              <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', justifyContent: 'center' }}>
+              <div className="flex gap-2.5 flex-wrap justify-center">
                 <button
                   className="btn-new"
                   onClick={() => {
@@ -1661,9 +1610,9 @@ useEffect(() => {
         <div className="dash-shell">
           <DashboardSidebar activeItem={activeItem} onItemClick={setActiveItem} isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} />
           <main className="dash-main">
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '100vh', flexDirection: 'column', gap: 16, padding: '0 20px', textAlign: 'center' }}>
-              <h2 style={{ fontSize: 22, fontWeight: 700, color: 'var(--ink)' }}>No Patent Data Found</h2>
-              <p style={{ color: 'var(--ink3)', fontSize: 14 }}>Please select a patent from the dashboard.</p>
+            <div className="flex min-h-[70vh] items-center justify-center flex-col gap-4 py-0 px-5 text-center">
+              <h2 className="text-xl font-semibold text-ink">No Patent Data Found</h2>
+              <p className="text-soft text-sm">Please select a patent from the dashboard.</p>
               <button className="btn-new" onClick={() => navigate('/dashboard')}>Go to Dashboard</button>
             </div>
           </main>
@@ -1671,11 +1620,6 @@ useEffect(() => {
       );
     }
 
-  const sLower      = String(status).toLowerCase();
-  const fillClass   = sLower === 'expired' ? 'red' : sLower === 'abandoned' ? 'grey' : 'green';
-  const dotColor    = sLower === 'expired' ? 'var(--red)' : sLower === 'abandoned' ? 'var(--ink3)' : 'var(--accent)';
-  const progressPct = Math.min(100, Math.max(0, projectData.progress || caseData?.progress || 0));
-  const filledDots  = Math.round((progressPct / 100) * 5);
   // 4. Normal page render
   return (
     <div className="dash-shell">
@@ -1684,6 +1628,9 @@ useEffect(() => {
         onItemClick={setActiveItem}
         isOpen={sidebarOpen}
         onClose={() => setSidebarOpen(false)}
+        caseTab={detailTab}
+        onCaseTab={setDetailTab}
+        caseMatches={matchesCount}
       />
 
       <main className="dash-main">
@@ -1700,6 +1647,10 @@ useEffect(() => {
             </button>
             <span className="tn-title">Patent Gap AI</span>
             <div className="tn-sep pd-tn-sep" />
+            <button className="tn-btn pd-back" aria-label="Back" onClick={() => navigate(-1)}>
+              <ArrowLeft size={15} />
+              <span>Back</span>
+            </button>
             <span className="tn-sub pd-tn-sub">Patent Detail</span>
           </div>
 
@@ -1732,40 +1683,32 @@ useEffect(() => {
         {/* ── Content ── */}
         <div className="dash-content">
 
-          {/* ── Page Header ── */}
-          <div className="page-hd pd-page-hd">
-            <div style={{ minWidth: 0, flex: 1 }}>
-              <div className="page-eyebrow">Patent Detail</div>
-             <h1 className="page-title pd-page-title" style={{ margin: 0 }}>
-              <EditableTitleRow
-                caseId={caseId}
-                initialValue={displayTitle}
-                field="alias"
-                onSave={(newAlias) => setCaseData(prev => ({ ...prev, alias: newAlias }))}
-              />
-              </h1>
-            </div>
+          {/* ── Page header: number, actions, title and key facts in one banner ── */}
+          <section className="dash-hero pd-hero">
+          <div className="pd-hero-top">
+            <p className="page-sub">{patentNumber}</p>
             <div className="hd-actions pd-hd-actions">
-              <button className="tn-btn" onClick={() => navigate(-1)}>
-                <ArrowLeft size={13} />
-                <span>Back</span>
-              </button>
               <button className="btn-export" onClick={exportCase}>
                 <Download size={14} />
                 <span className="pd-btn-label">Export</span>
               </button>
 
 
+              {iaIsInFlight && (
+                <span className="pd-running" role="status">
+                  <span className="pf-spin" aria-hidden="true" />
+                  <span className="pd-btn-label">Analysis running</span>
+                </span>
+              )}
               {!iaIsInFlight && (
             <button
-              className="btn-new"
+              className={`btn-new ${analysisLoading ? 'opacity-70' : 'opacity-100'}`}
               onClick={beginSimilarityAnalysis}
               disabled={analysisLoading}
-              style={{ opacity: analysisLoading ? 0.7 : 1 }}
             >
               {analysisLoading ? (
                 <>
-                  <RefreshCw size={14} style={{ animation: 'spin 1s linear infinite' }} />
+                  <RefreshCw size={14} className="animate-spin" />
                   <span className="pd-btn-label">
                     {analysisStatus === 'claims' ? 'Isolating…' : 'Matching…'}
                   </span>
@@ -1775,7 +1718,7 @@ useEffect(() => {
                   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
                                 <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
                               </svg>
-                  <span className="pd-btn-label">Run Analysis</span>
+                  <span className="pd-btn-label">Run analysis</span>
                 </>
               )}
             </button>
@@ -1785,76 +1728,71 @@ useEffect(() => {
 
             </div>
           </div>
+          <h1 className="page-title">
+            <EditableTitleRow
+              caseId={caseId}
+              initialValue={displayTitle}
+              field="alias"
+              onSave={(newAlias) => setCaseData(prev => ({ ...prev, alias: newAlias }))}
+            />
+          </h1>
 
-          {/* ── Hero patent card ── */}
-          <div
-            className={`pcard ${sLower === 'expired' ? 'expired' : sLower === 'abandoned' ? 'abandoned' : 'patented'}`}
-            style={{ marginBottom: 20, cursor: 'default' }}
-          >
-            <div className="pcard-top">
-              <StatusPill status={status} />
-              <span style={{ fontFamily: "'Inconsolata', monospace", fontSize: 11, color: 'var(--ink3)' }}>
-                {formatStatus(source)}
+          {/* ── Key facts ── */}
+          <dl className="pd-facts">
+            <div><dt>Status</dt><dd>{status || 'Patented'}</dd><span>Source: {formatStatus(source)}</span></div>
+            <div><dt>Filed</dt><dd>{String(filedDate).split(' at ')[0]}</dd><span>Last updated {updatedAt}</span></div>
+            <div><dt>Claims</dt><dd>{displayClaims.length}</dd><span>Under analysis</span></div>
+            <div>
+              <dt>Matches</dt><dd>{matchesCount}</dd>
+              <span>
+                {potentialMatches.filter(m => m.type === 'product').length} products,{' '}
+                {potentialMatches.filter(m => m.type === 'patent').length} patents
               </span>
             </div>
-            <div className="pcard-title" style={{ fontSize: 13, textTransform: 'none', letterSpacing: 0 }}>{title}</div>
-            <div className="pd-chips">
-              <div className="pcard-num">
-                <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><circle cx="12" cy="12" r="10"/></svg>
-                {patentNumber}
-              </div>
-              <div className="pcard-num">
-                <Clock size={9} />
-                {updatedAt}
-              </div>
-              {matchesCount > 0 && (
-                <div className="pcard-num" style={{ color: 'var(--amber)', background: 'var(--amber-soft)' }}>
-                  <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                    <path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
-                  </svg>
-                  {matchesCount} match{matchesCount !== 1 ? 'es' : ''}
-                </div>
-              )}
-            </div>
-            {/*<div className="pcard-progress">
-              <div className="prog-track">
-                <div className={`prog-fill ${fillClass}`} style={{ width: `${progressPct}%` }} />
-              </div>
-              <div className="prog-dots" style={{ color: dotColor }}>
-                {[...Array(5)].map((_, i) => (
-                  <div key={i} className="pdot" style={{ opacity: i < filledDots ? 0.35 : 0.1 }} />
-                ))}
-              </div>
-            </div>
-            <div className="pcard-foot">
-              <div className="pcard-time">
-                <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-                {updatedAt}
-              </div>
-              <div className="pcard-live">
-                <div className="live-bars"><span /><span /><span /><span /></div>
-                Live
-              </div>
-            </div>*/}
-          </div>
+          </dl>
+          </section>
 
           {/* ── Processing progress ── */}
           {isProcessing && caseData?.progress !== undefined && (
-            <div className="pd-card-body" style={{ marginBottom: 20 }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 8 }}>
-                <span style={{ fontFamily: "'Inconsolata', monospace", fontSize: 10, textTransform: 'uppercase', letterSpacing: '0.12em', color: 'var(--ink3)' }}>Analysis Progress</span>
-                <span style={{ fontFamily: "'Libre Baskerville', serif", fontSize: 18, fontWeight: 700, color: 'var(--ink)' }}>{caseData.progress}%</span>
+            <div className="pd-panel mt-5">
+              <div className="flex justify-between mb-2">
+                <span className="text-xs text-soft">Analysis Progress</span>
+                <span className="font-serif text-lg font-semibold text-ink">{caseData.progress}%</span>
               </div>
-              <div className="prog-track" style={{ height: 6 }}>
-                <div className="prog-fill green" style={{ width: `${caseData.progress}%`, transition: 'width 0.4s ease' }} />
+              <div className="prog-track h-1.5">
+                <div className="prog-fill green transition-[width] duration-500" style={{ width: `${caseData.progress}%` }} />
               </div>
             </div>
           )}
 
-          {/* ── Two-column info grid ── */}
+          {/* ── Tabs ── */}
+          <div className="pill-tabs pd-tabs" role="tablist" aria-label="Patent sections">
+            {DETAIL_TABS.map(tab => (
+              <button
+                key={tab.id}
+                type="button"
+                role="tab"
+                aria-selected={detailTab === tab.id}
+                className={`pill-tab${detailTab === tab.id ? ' active' : ''}`}
+                onClick={() => setDetailTab(tab.id)}
+              >
+                {tab.label}
+                {tab.id === 'claims' && displayClaims.length > 0 && <span className="pill-count">{displayClaims.length}</span>}
+                {tab.id === 'matches' && matchesCount > 0 && <span className="pill-count">{matchesCount}</span>}
+                {tab.id === 'documents' && documentsCount > 0 && <span className="pill-count">{documentsCount}</span>}
+              </button>
+            ))}
+          </div>
+
+          {/* ════════ Overview ════════ */}
+          <div className={detailTab === 'overview' ? '' : 'hidden'}>
           <div className="pd-two-col">
-            <div ref={caseInfoColRef} data-pd-case-info-col="">
-            <SectionCard title="Case Information" eyebrow="Patent Data" icon={FileText}>
+            <div className="pd-stack">
+              {/* Case Information stays first in the code because the description box measures it.
+                  On screen the description comes first (order-1 / order-3). On small screens the
+                  highest matches sit between the two, and on phones they come first (see .pd-top). */}
+              <div ref={caseInfoColRef} data-pd-case-info-col="" className="order-3">
+                <SectionCard title="Case information">
               <InfoRow icon={FileText} label="Original Title" value={title} />
               {caseData?.alias?.trim() && (
                 <InfoRow icon={Tag} label="Alias" value={caseData.alias} />
@@ -1889,11 +1827,10 @@ useEffect(() => {
               <InfoRow icon={Tag} label="Source" value={formatStatus(source)} />
               
               </SectionCard>
-            </div>
-
-            {/* Context & Description — editable; clamps to Case Information height when longer */}
-            <div data-pd-context-col="">
-            <SectionCard title="Context & Description" eyebrow="Overview" icon={FileText}>
+              </div>
+              {/* Context & Description — editable; clamps to Case Information height when longer */}
+              <div data-pd-context-col="" className="order-1">
+                <SectionCard title="Context and description">
               <ContextEditor
                 caseId={caseId}
                 initialValue={description}
@@ -1902,68 +1839,52 @@ useEffect(() => {
               />
 
               {(caseData?.companies?.length > 0 || caseData?.countries?.length > 0 || caseData?.terms?.length > 0) && (
-                <div style={{ marginTop: 16, paddingTop: 16, borderTop: '1px solid var(--rule2)' }}>
-                  <div style={{ fontFamily: "'Inconsolata', monospace", fontSize: 10, textTransform: 'uppercase', letterSpacing: '0.12em', color: 'var(--ink3)', marginBottom: 10 }}>Search Strategy</div>
+                <div className="mt-4 pt-4 border-t border-t-line">
+                  <div className="text-xs text-soft mb-2.5">Search Strategy</div>
                   {caseData.companies?.length > 0 && (
-                    <div style={{ marginBottom: 8 }}>
-                      <div style={{ fontSize: 11, color: 'var(--ink3)', marginBottom: 5 }}>Target Companies</div>
-                      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 5 }}>
-                        {caseData.companies.map((c, i) => <span key={i} className="pcard-num" style={{ margin: 0 }}>{c}</span>)}
+                    <div className="mb-2">
+                      <div className="text-xs text-soft mb-1.25">Target Companies</div>
+                      <div className="flex flex-wrap gap-1.25">
+                        {caseData.companies.map((c, i) => <span key={i} className="pcard-num m-0">{c}</span>)}
                       </div>
                     </div>
                   )}
                   {caseData.terms?.length > 0 && (
                     <div>
-                      <div style={{ fontSize: 11, color: 'var(--ink3)', marginBottom: 5 }}>Search Terms</div>
-                      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 5 }}>
-                        {caseData.terms.map((t, i) => <span key={i} className="pcard-num" style={{ margin: 0 }}>{t}</span>)}
+                      <div className="text-xs text-soft mb-1.25">Search Terms</div>
+                      <div className="flex flex-wrap gap-1.25">
+                        {caseData.terms.map((t, i) => <span key={i} className="pcard-num m-0">{t}</span>)}
                       </div>
                     </div>
                   )}
                 </div>
               )}
             </SectionCard>
+              </div>
             </div>
-          </div>
-
-          {/* ── Search Limitations + Related IDs — side by side ── */}
-          <div className="pd-sl-ri-row">
-
-            {/* ── Search Limitations ── */}
-            <SectionCard
-              title="Search Limitations"
-              eyebrow="User Defined"
-              icon={Search}
-              tooltip="Constraints that narrow the infringement search for products, such as companies or urls."
-            >
-              <SearchLimitationEditor
-                caseId={caseId}
-                initialData={caseData?.searchLimitations}
-                onSave={(data) =>
-                  setCaseData(prev => ({
-                    ...prev,
-                    searchLimitations: data,
-                  }))
-                }
+            <div className="pd-stack">
+              {/* ── Highest matches: a short view of the Potential matches tab ── */}
+              <TopMatches
+                matches={potentialMatches}
+                onSelect={setSelectedMatch}
+                onViewAll={() => setDetailTab('matches')}
               />
-            </SectionCard>
 
-            {/* ── Related IDs ── */}
-            <SectionCard
+              {/* ── Related IDs ── */}
+              <SectionCard
               title="Related IDs"
-              eyebrow="Patent Family"
-              icon={FileText}
+              eyebrow="Patent family"
               tooltip="Other identifiers associated with this patent family, such as application, publication, or priority numbers."
             >
                 {caseData?.other_ids?.filter(item =>
                   Array.isArray(item.value) ? item.value.length > 0 : Boolean(item.value)
                 ).length > 0 ? (
-                  <div style={{ display: 'flex', flexDirection: 'column' }}>
+                  <div className="flex flex-col">
                     {caseData.other_ids
                       .filter(item =>
                         Array.isArray(item.value) ? item.value.length > 0 : Boolean(item.value)
                       )
-                      .map((item, i, arr) => {
+                      .map((item, i) => {
                        /* const values = Array.isArray(item.value)
                           ? item.value
                           : item.value
@@ -1981,43 +1902,17 @@ useEffect(() => {
                         return (
                           <div
                             key={i}
-                            style={{
-                              display: 'flex',
-                              alignItems: 'flex-start',
-                              gap: 12,
-                              padding: '9px 0',
-                              borderBottom: i < arr.length - 1 ? '1px solid var(--rule2)' : 'none',
-                            }}
+                            className="grid grid-cols-[150px_minmax(0,1fr)] gap-x-4 gap-y-1 py-2.25 max-sm:grid-cols-1"
                           >
                             {/* Label */}
-                            <span style={{
-                              fontFamily: "'Inconsolata', monospace",
-                              fontSize: 10,
-                              textTransform: 'uppercase',
-                              letterSpacing: '0.10em',
-                              color: 'var(--ink3)',
-                              flexShrink: 0,
-                              width: 160,
-                              paddingTop: 4,
-                            }}>
+                            <span className="text-soft">
                               {item.title || '—'}
                             </span>
 
                             {/* Values — pill per entry */}
-                            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 5 }}>
+                            <div className="flex flex-wrap gap-1.25">
                               {values.map((v, vi) => (
-                                <span key={vi} style={{
-                                  fontFamily: "'Inconsolata', monospace",
-                                  fontSize: 11,
-                                  fontWeight: 600,
-                                  color: 'var(--accent)',
-                                  background: 'var(--acc-soft)',
-                                  border: '1px solid color-mix(in srgb, var(--accent) 20%, transparent)',
-                                  borderRadius: 5,
-                                  padding: '2px 9px',
-                                  letterSpacing: '0.04em',
-                                  wordBreak: 'break-all',
-                                }}>
+                                <span key={vi} className="pcard-num break-all">
                                   {v}
                                 </span>
                               ))}
@@ -2027,41 +1922,56 @@ useEffect(() => {
                       })}
                   </div>
                 ) : (
-                  <p style={{ fontSize: 13.5, color: 'var(--ink3)', margin: 0, fontStyle: 'italic' }}>
+                  <p className="text-sm text-soft m-0 italic">
                     No related IDs available.
                   </p>
                 )}
               </SectionCard>
 
+              {/* ── Search Limitations ── */}
+              <SectionCard
+              title="Search limitations"
+              eyebrow="User defined"
+              tooltip="Constraints that narrow the infringement search for products, such as companies or urls."
+            >
+              <SearchLimitationEditor
+                caseId={caseId}
+                initialData={caseData?.searchLimitations}
+                onSave={(data) =>
+                  setCaseData(prev => ({
+                    ...prev,
+                    searchLimitations: data,
+                  }))
+                }
+              />
+            </SectionCard>
+            </div>
+          </div>
           </div>
 
+          {/* ════════ Documents ════════ */}
+          <div className={detailTab === 'documents' ? 'pd-pane' : 'hidden'}>
           {/* ── Documents ── */}
-          <SectionCard
-            title="Documents"
-            eyebrow="Files"
-            icon={FileText}
-            
-            actions={
-              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                <span className="pcard-num" style={{ margin: 0, color: 'var(--accent)' }}>
+          <>
+            <div className="sec-hd">
+              <div className="sec-title">Documents</div>
+              <div className="sec-hd-right">
+                <span className="text-xs text-soft">
                   {documentsCount} doc{documentsCount !== 1 ? 's' : ''}
                 </span>
                 <input
                   ref={fileInputRef}
                   type="file"
-                  style={{ display: 'none' }}
+                  className="hidden"
                   onChange={handleAddDocument}
                 />
                 <button
-                  className="btn-new"
+                  className="btn-new btn-sm"
                   onClick={() => fileInputRef.current?.click()}
                   disabled={uploadingDoc}
-                  style={{ opacity: uploadingDoc ? 0.7 : 1,
-                          display: 'flex', alignItems: 'center', gap: 6,
-                          padding: '5px 11px', fontSize: 11 }}
                 >
                   {uploadingDoc ? (
-                    <><RefreshCw size={12} style={{ animation: 'spin 1s linear infinite' }} /> Uploading…</>
+                    <><RefreshCw size={12} className="animate-spin" /> Uploading…</>
                   ) : (
                     <><svg width="12" height="12" viewBox="0 0 24 24" fill="none"
                       stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
@@ -2070,8 +1980,7 @@ useEffect(() => {
                   )}
                 </button>
               </div>
-            }
-          >
+            </div>
             <div className="pd-docs-grid">
               {caseData?.documents?.length > 0
                 ? caseData.documents.map((doc, i) => {
@@ -2101,79 +2010,30 @@ useEffect(() => {
                       srcLower.includes('freepatents')        ? 'freepatentsonline.png'      :
                       'default.png';
                     return (
-                      <div key={i} onClick={() => openDocument(i)} className="pd-doc-thumb">
-                        <div
-                          className="pd-doc-inner"
-                          onMouseEnter={e => { e.currentTarget.style.transform = 'translateY(-3px)'; }}
-                          onMouseLeave={e => { e.currentTarget.style.transform = 'translateY(0)'; }}
-                          style={{ cursor: 'pointer' }}
-                        >
-                          {/* original image — untouched */}
-                          <img src={`/images/${bgImg}`} alt={src} style={{ width: '100%', height: '100%', objectFit: 'cover', opacity: 0.45, }} />
-                          <div className="pd-doc-blur" />
-                          <div className="pd-doc-label" style={{
-                              flexDirection: 'column',
-                              gap: 6,
-                              padding: '0 6px',
-                              textAlign: 'center',
-                            }}>
-                              {/* big index number */}
-                              <span style={{
-                                fontSize: '2rem',
-                                fontWeight: 900,
-                                color: 'var(--ink)',
-                                lineHeight: 1,
-                                letterSpacing: '-0.02em',
-                              }}>
-                                {i + 1}
-                              </span>
-
-                              {/* source name */}
-                              <span style={{
-                                fontSize: 10,
-                                fontWeight: 900,
-                                textTransform: 'uppercase',
-                                letterSpacing: '0.10em',
-                                color: 'var(--ink)',
-                                whiteSpace: 'nowrap',
-                                overflow: 'hidden',
-                                textOverflow: 'ellipsis',
-                                maxWidth: '92%',
-                                lineHeight: 1.2,
-                              }}>
-                                {src || `doc ${i + 1}`}
-                              </span>
-
-                              {/* extension */}
-                              <span style={{
-                                fontSize: 10,
-                                fontWeight: 900,
-                                color: 'var(--ink2)',
-                                letterSpacing: '0.06em',
-                                textTransform: 'uppercase',
-                              }}>
-                                .{ext}
-                              </span>
-                            </div>
+                      <div key={i} onClick={() => openDocument(i)} className="pd-doc pd-doc--open">
+                        <img src={`/images/${bgImg}`} alt={src} className="pd-doc-img" />
+                        <div className="min-w-0 flex-1">
+                          <div className="font-semibold wrap-anywhere">{src || `doc ${i + 1}`}</div>
+                          <div className="text-xs text-soft">Document {i + 1}, .{ext} file</div>
                         </div>
+                        <span className="link-gold">Open</span>
                       </div>
                     );
                   })
                 : documentsCount > 0
                   ? Array.from({ length: documentsCount }, (_, i) => (
-                    <div key={i} className="pd-doc-thumb">
-                      <div className="pd-doc-inner pd-doc-placeholder">
-                        <FileText size={28} color="var(--accent)" strokeWidth={1.5} />
-                        <span style={{ fontFamily: "'Inconsolata', monospace", fontSize: 13, fontWeight: 600, color: 'var(--ink2)' }}>{i + 1}.xml</span>
-                      </div>
+                    <div key={i} className="pd-doc">
+                      <FileText size={24} color="var(--color-navy)" strokeWidth={1.5} />
+                      <span className="font-semibold">{i + 1}.xml</span>
                     </div>
                   ))
-                  : <p style={{ fontSize: 13.5, color: 'var(--ink3)', fontStyle: 'italic' }}>
+                  : <p className="text-sm text-soft italic">
                     No documents uploaded yet.
                   </p>
               }
             </div>
-          </SectionCard>
+          </>
+          </div>
 
           {/* ── Claims — only shown when real claims exist from the API ── 
           {displayClaims.length > 0 && (
@@ -2187,47 +2047,40 @@ useEffect(() => {
           )*/}
 
           {/* ── Claims — only shown when real claims exist from the API ── */}
+{/* ════════ Claims ════════ */}
+<div className={detailTab === 'claims' ? 'pd-pane' : 'hidden'}>
+{displayClaims.length === 0 && <div className="empty-state">No claims available for this patent yet.</div>}
 {displayClaims.length > 0 && (
-  <div style={{ marginBottom: 20 }}>
-    <div className="sec-hd" style={{ marginBottom: claimsExpanded ? 12 : 0 }}>
+  <div>
+    <div className="sec-hd">
       <div className="sec-hd-left">
-        <div className="sec-ico">
-          <FileText size={16} color="var(--accent)" strokeWidth={1.5} />
-        </div>
-        <div>
-          <div className="sec-eye"><div className="live-dot" />Patent Claims</div>
-          <div className="sec-title">Claims for Analysis</div>
-        </div>
+        <div className="sec-title">Claims for analysis</div>
       </div>
 
-      <div className="sec-hd-right" style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-        <span className="pcard-num" style={{ margin: 0, color: 'var(--accent)' }}>
+      <div className="sec-hd-right">
+        <span className="text-xs text-soft">
           {displayClaims.length} claim{displayClaims.length !== 1 ? 's' : ''}
         </span>
 
         <button
           onClick={() => setClaimsExpanded(prev => !prev)}
-          className="btn-export"
-          style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '5px 12px', fontSize: 11 }}
+          className="btn-export btn-sm"
         >
           <svg
             width="12" height="12" viewBox="0 0 24 24" fill="none"
             stroke="currentColor" strokeWidth="2.5"
             strokeLinecap="round" strokeLinejoin="round"
-            style={{
-              transition: 'transform 0.2s ease',
-              transform: claimsExpanded ? 'rotate(180deg)' : 'rotate(0deg)',
-            }}
+            className={`transition-transform ${claimsExpanded ? 'rotate-180' : 'rotate-0'}`}
           >
             <polyline points="6 9 12 15 18 9"/>
           </svg>
-          {claimsExpanded ? 'Collapse' : 'View Claims'}
+          {claimsExpanded ? 'Collapse' : 'View claims'}
         </button>
       </div>
     </div>
 
     {claimsExpanded && (
-      <div className="pd-card-body">
+      <div>
         <ClaimsEditor
           caseId={caseId}
           initialClaims={rawClaims}
@@ -2237,6 +2090,7 @@ useEffect(() => {
     )}
   </div>
 )}
+</div>
 
           {/* ── Claims Chart — only shown when chart data exists ── */}
           {/*Object.keys(claimsChart).length > 0 && (
@@ -2260,36 +2114,20 @@ useEffect(() => {
           
           {/* ── Claims Coverage Matrix ──
               Chart scoring runs after page paint; show a section spinner meanwhile. */}
+          {/* ════════ Claim matrix ════════ */}
+          <div className={detailTab === 'matrix' ? 'pd-pane' : 'hidden'}>
+          {!(displayClaims.length > 0 && potentialMatches.length > 0) && (
+            <div className="empty-state">The claim matrix appears here once the patent has claims and potential matches.</div>
+          )}
           {displayClaims.length > 0 && potentialMatches.length > 0 && chartLoading && (
-            <div style={{ marginBottom: 20, width: '100%', maxWidth: '100%', minWidth: 0, boxSizing: 'border-box' }}>
-              <div className="sec-hd" style={{ marginBottom: 12, minWidth: 0, maxWidth: '100%', flexWrap: 'wrap' }}>
-                <div className="sec-hd-left" style={{ minWidth: 0 }}>
-                  <div className="sec-ico">
-                    <FileText size={16} color="var(--accent)" strokeWidth={1.5} />
-                  </div>
-                  <div style={{ minWidth: 0 }}>
-                    <div className="sec-eye"><div className="live-dot" />Coverage</div>
-                    <div className="sec-title">Claims Coverage Matrix</div>
-                  </div>
-                </div>
-              </div>
-              <div style={{ textAlign: 'center', padding: '40px 24px' }}>
-                <div style={{
-                  width: 36, height: 36,
-                  border: '3px solid var(--rule2)',
-                  borderTop: '3px solid var(--accent)',
-                  borderRadius: '50%',
-                  animation: 'spin 1s linear infinite',
-                  margin: '0 auto 12px',
-                }} />
-                <p style={{ fontSize: 14, color: 'var(--ink3)', margin: '0 0 4px' }}>
+            <div className="w-full min-w-0">
+              <div className="sec-title mb-4">Claims coverage matrix</div>
+              <div className="text-center py-10 px-6">
+                <div className="size-9 border-3 border-line border-t-3 border-t-navy rounded-full animate-spin mx-auto mt-0 mb-3" />
+                <p className="text-sm text-soft mb-1">
                   Building claim matrix…
                 </p>
-                <p style={{
-                  fontFamily: "'Inconsolata', monospace",
-                  fontSize: 11, color: 'var(--ink3)', margin: 0,
-                  textTransform: 'uppercase', letterSpacing: '0.08em',
-                }}>
+                <p className="text-xs text-soft m-0">
                   Scoring claim overlap
                 </p>
               </div>
@@ -2301,74 +2139,52 @@ useEffect(() => {
             potentialMatches={potentialMatches}
             rawClaimsObj={rawClaims}
             rawInfringements={realMatches}
+            featureMatrix={caseData?.feature_matrix}
           />
         )}
+          </div>
 
-   
-{/* ── Potential Matches ── */}
-<div style={{ marginBottom: 20 }}>
-  <div className="sec-hd" style={{ marginBottom: matchesExpanded ? 12 : 0 }}>
+{/* ════════ Potential matches ════════ */}
+<div className={detailTab === 'matches' ? 'pd-pane' : 'hidden'}>
+  <div className="sec-hd">
     <div className="sec-hd-left">
-      <div className="sec-ico">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-          <path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
-          <line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>
-        </svg>
-      </div>
-      <div>
-        <div className="sec-eye"><div className="live-dot" />Infringement Analysis</div>
-        <div className="sec-title">Potential Matches</div>
-      </div>
+      <div className="sec-title">Potential matches</div>
     </div>
 
     <div className="sec-hd-right">
       {!iaIsInFlight && (
         <button className="btn-refresh" onClick={beginSimilarityAnalysis} title="Re-run analysis">
-          <RefreshCw size={13} style={{ animation: analysisLoading ? 'spin 1s linear infinite' : 'none' }} />
+          <RefreshCw size={13} className={analysisLoading ? 'animate-spin' : 'animate-none'} />
         </button>
       )}
 
-      <span className="pcard-num" style={{
-        margin: 0,
-        color: matchesCount > 0 ? 'var(--amber)' : 'var(--accent)',
-        background: matchesCount > 0 ? 'var(--amber-soft)' : 'var(--acc-soft)',
-      }}>
+      <span className="text-xs text-soft">
         {matchesCount} match{matchesCount !== 1 ? 'es' : ''}
       </span>
       {/* ← NEW: Source Info link */}
       {potentialMatches.length > 0 && (
         <button
           onClick={() => setSourceInfoOpen(true)}
-          style={{
-            background: 'none', border: 'none', cursor: 'pointer',
-            display: 'flex', alignItems: 'center', gap: 5,
-            fontFamily: "'Inconsolata', monospace", fontSize: 11, fontWeight: 600,
-            color: 'var(--accent)', padding: '5px 4px',
-            textDecoration: 'underline', textUnderlineOffset: 3,
-          }}
+          className="link-gold inline-flex items-center gap-1.5"
         >
-          <Info size={12} />
-          Source Info
+          <Info size={13} />
+          Source info
         </button>
       )}
 
       <button
         onClick={() => setMatchesExpanded(prev => !prev)}
-        className="btn-export"
-        style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '5px 12px', fontSize: 11 }}
+        className="btn-export btn-sm"
       >
         <svg
           width="12" height="12" viewBox="0 0 24 24" fill="none"
           stroke="currentColor" strokeWidth="2.5"
           strokeLinecap="round" strokeLinejoin="round"
-          style={{
-            transition: 'transform 0.2s ease',
-            transform: matchesExpanded ? 'rotate(180deg)' : 'rotate(0deg)',
-          }}
+          className={`transition-transform ${matchesExpanded ? 'rotate-180' : 'rotate-0'}`}
         >
           <polyline points="6 9 12 15 18 9"/>
         </svg>
-        {matchesExpanded ? 'Collapse' : 'Show Matches'}
+        {matchesExpanded ? 'Collapse' : 'Show matches'}
       </button>
     </div>
   </div>
@@ -2391,19 +2207,12 @@ useEffect(() => {
   if (!uniqueSources.length) return null;
 
   return (
-    <div style={{
-      display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 6,
-      marginBottom: 10, paddingLeft: 2,
-    }}>
-      <span style={{
-        fontFamily: "'Inconsolata', monospace", fontSize: 10,
-        textTransform: 'uppercase', letterSpacing: '0.10em',
-        color: 'var(--ink3)', flexShrink: 0, marginRight: 4,
-      }}>
+    <div className="flex items-center flex-wrap gap-1.5 mb-2.5 pl-0.5">
+      <span className="text-xs text-soft shrink-0 mr-1">
         {matchTypeFilter === 'product' ? 'Product infringement sources' : 'Patent infringement sources'}
       </span>
       {uniqueSources.map((src, i) => (
-        <span key={i} className="pcard-num" style={{ margin: 0 }}>{src}</span>
+        <span key={i} className="pcard-num m-0">{src}</span>
       ))}
     </div>
   );
@@ -2412,64 +2221,32 @@ useEffect(() => {
   {matchesExpanded && (
 
     <>
-    <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 12 }}>
-      <span style={{
-        fontFamily: "'Inconsolata', monospace", fontSize: 10,
-        textTransform: 'uppercase', letterSpacing: '0.10em', color: 'var(--ink3)',
-      }}>
+    <div className="mb-4 flex flex-wrap items-center gap-3">
+      <span className="text-xs text-soft">
         Sort by
       </span>
       <select
         value={sortBy}
         onChange={(e) => setSortBy(e.target.value)}
-        style={{
-          fontFamily: "'Inconsolata', monospace", fontSize: 11, fontWeight: 600,
-          color: 'var(--ink)', background: 'var(--surf)',
-          border: '1px solid var(--rule2)', borderRadius: 5,
-          padding: '4px 8px', cursor: 'pointer',
-        }}
+        className="h-9.5 rounded-full bg-press px-4 text-xs font-semibold"
       >
-        <option value="score">Similarity Score</option>
-        <option value="updated">Last Updated</option>
+        <option value="score">Similarity score</option>
+        <option value="updated">Last updated</option>
       </select>
     </div>
         
-    <div style={{
-      display: 'flex', gap: 6, marginBottom: 14,
-      borderBottom: '1px solid var(--rule2)', paddingBottom: 0,
-    }}>
+    <div className="pill-tabs -mx-2 mb-4">
       {[
-        { key: 'product', label: '🛒 Products', count: potentialMatches.filter(m => m.type === 'product').length },
-        { key: 'patent',  label: '📄 Patents',  count: potentialMatches.filter(m => m.type === 'patent').length  },
+        { key: 'product', label: 'Products', count: potentialMatches.filter(m => m.type === 'product').length },
+        { key: 'patent',  label: 'Patents',  count: potentialMatches.filter(m => m.type === 'patent').length  },
       ].map(tab => (
         <button
           key={tab.key}
           onClick={() => setMatchTypeFilter(tab.key)}
-          style={{
-            display: 'flex', alignItems: 'center', gap: 6,
-            padding: '7px 14px',
-            background: 'none', border: 'none', cursor: 'pointer',
-            fontFamily: "'Inconsolata', monospace", fontSize: 11, fontWeight: 600,
-            textTransform: 'uppercase', letterSpacing: '0.08em',
-            color: matchTypeFilter === tab.key ? 'var(--accent)' : 'var(--ink3)',
-            borderBottom: matchTypeFilter === tab.key
-              ? '2px solid var(--accent)'
-              : '2px solid transparent',
-            marginBottom: -1, // sits flush on the border
-            transition: 'color 0.15s, border-color 0.15s',
-          }}
+          className={`pill-tab${matchTypeFilter === tab.key ? ' active' : ''}`}
         >
           {tab.label}
-          <span style={{
-            display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
-            minWidth: 18, height: 18, borderRadius: 99,
-            background: matchTypeFilter === tab.key ? 'var(--acc-soft)' : 'var(--surf2)',
-            color: matchTypeFilter === tab.key ? 'var(--accent)' : 'var(--ink3)',
-            fontSize: 10, fontWeight: 700, padding: '0 5px',
-            transition: 'background 0.15s, color 0.15s',
-          }}>
-            {tab.count}
-          </span>
+          <span className="pill-count">{tab.count}</span>
         </button>
       ))}
     </div>
@@ -2583,19 +2360,16 @@ useEffect(() => {
 
       {/* CASE 3: no matches for this filter tab */}
       {!analysisLoading && !iaIsInFlight && !iaIsFailed && filteredMatches.length === 0 && (
-        <div className="pd-card-body pd-no-matches">
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-            <span style={{ fontSize: 20 }}>
-              {potentialMatches.length > 0 ? '🔍' : ''}
-            </span>
-            <p style={{ fontSize: 13.5, color: 'var(--ink2)', margin: 0 }}>
+        <div className="empty-state pd-no-matches">
+          <div>
+            <p className="text-sm text-body m-0">
               {potentialMatches.length > 0
                 ? `No ${matchTypeFilter} matches found. Try the other tab.`
                 : 'No potential infringement matches found.'}
             </p>
           </div>
           {potentialMatches.length === 0 && (
-            <button className="btn-new" onClick={beginSimilarityAnalysis}>Start Analysis</button>
+            <button className="btn-new" onClick={beginSimilarityAnalysis}>Start analysis</button>
           )}
         </div>
       )}
@@ -2603,6 +2377,9 @@ useEffect(() => {
       {/* CASE 4: show filtered matches */}
       {filteredMatches.length > 0 && (
         <div className="cards-grid">
+          <div className="list-head list-cols-match" aria-hidden="true">
+            <span>Name</span><span>Type</span><span>Similarity</span><span>Overlap score</span><span>Updated</span><span>Review now</span>
+          </div>
           {filteredMatches.map((match, index) => (
             <MatchCard
               key={index}
@@ -2644,16 +2421,13 @@ useEffect(() => {
 
       <div className="pd-action-btns">
         <button className="btn-export" onClick={exportCase}>
-          <Download size={14} /> Export Case
+          <Download size={14} /> Export case
         </button>
         <button
-          className="btn-export"
+          className="btn-export text-danger hover:bg-danger-tint"
           onClick={deleteCase}
-          style={{ color: 'var(--red)', borderColor: 'rgba(185,28,28,0.22)' }}
-          onMouseEnter={e => e.currentTarget.style.background = 'var(--red-soft)'}
-          onMouseLeave={e => e.currentTarget.style.background = '#fff'}
         >
-          <Trash2 size={14} /> Delete Case
+          <Trash2 size={14} /> Delete case
         </button>
       </div>
     </>
@@ -2663,287 +2437,6 @@ useEffect(() => {
         </div>
       </main>
 
-      <style>{`
-        @keyframes spin { from{transform:rotate(0deg)} to{transform:rotate(360deg)} }
-
-        /* ── Type pill ── */
-        .pd-type-pill {
-          font-family: 'Inconsolata', monospace;
-          font-size: 9px;
-          font-weight: 600;
-          text-transform: uppercase;
-          letter-spacing: 0.08em;
-          padding: 2px 6px;
-          border-radius: 4px;
-          background: var(--surf2);
-          color: var(--ink3);
-        }
-        .pd-type-pill[data-type="product"] {
-          background: var(--amber-soft);
-          color: var(--amber, #b45309);
-        }
-        .pd-type-pill[data-type="patent"] {
-          background: var(--acc-soft);
-          color: var(--accent);
-        }
-
-      
-        @keyframes spin { from{transform:rotate(0deg)} to{transform:rotate(360deg)} }
-
-        /* ── ADD THESE THREE LINES ── */
-        .prog-fill.red   { background: var(--red,   #B22222); }
-        .prog-fill.amber { background: var(--amber, #b45309); }
-        .prog-fill.green { background: var(--accent,#2E7D32); }
-
-        /* ── Also fix pcard-badge for amber (medium risk) ── */
-        .pcard-badge.expired   { background: var(--red-soft);   color: var(--red);    }
-        .pcard-badge.abandoned { background: var(--amber-soft); color: var(--amber);  }
-        .pcard-badge.patented  { background: var(--acc-soft);   color: var(--accent); }
-
-        /* ── And pcard border colors ── */
-        .pcard.expired   { border-color: rgba(178,34,34,0.25);  }
-        .pcard.abandoned { border-color: rgba(180,83,9,0.25);   }
-        .pcard.patented  { border-color: rgba(46,125,50,0.25);  }
-
-
-        /* ── Badges ── */
-        .pd-badge {
-          display: inline-flex; align-items: center; gap: 5px;
-          font-family: 'Inconsolata', monospace; font-size: 10px; font-weight: 600;
-          text-transform: uppercase; letter-spacing: 0.10em; padding: 4px 9px; border-radius: 5px;
-        }
-        .pd-badge-dot { width: 5px; height: 5px; border-radius: 50%; background: currentColor; flex-shrink: 0; }
-        .pd-badge.patented  { background: rgba(46,125,50,0.10); color: #1b5e20; }
-        .pd-badge.abandoned { background: var(--amber-soft);  color: var(--amber); }
-        .pd-badge.expired   { background: var(--red-soft);  color: var(--red); }
-
-        /* ── Shared card body ── */
-        .pd-card-body {
-          background: var(--surf);
-          border-radius: var(--radius);
-          border: 1px solid rgba(255,255,255,0.55);
-          box-shadow: var(--shadow-sm);
-          padding: 20px 24px;
-        }
-
-        /* ── Info row ── */
-        .pd-info-row {
-          display: flex; align-items: flex-start; gap: 12px;
-          padding: 10px 0; border-bottom: 1px solid var(--rule2);
-        }
-        .pd-info-label-wrap {
-          display: flex; align-items: center; gap: 7px;
-          width: 130px; flex-shrink: 0;
-        }
-        .pd-info-label {
-          font-family: 'Inconsolata', monospace; font-size: 10px;
-          text-transform: uppercase; letter-spacing: 0.10em; color: var(--ink3);
-        }
-        .pd-info-value {
-          font-size: 13.5px; color: var(--ink); line-height: 1.55; word-break: break-word;
-        }
-
-        /* ── Chips ── */
-        .pd-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
-
-        /* ── Page header ── */
-        .pd-page-hd { align-items: flex-start !important; flex-wrap: wrap; gap: 12px; }
-        .pd-page-title { word-break: break-word; }
-        .pd-hd-actions { flex-shrink: 0; }
-
-        /* ── Two-column grid ── */
-        .pd-two-col {
-          display: grid;
-          grid-template-columns: 1fr 1fr;
-          gap: 16px; margin-bottom: 20px;
-          align-items: start; /* don't stretch Case Info to match a long description */
-        }
-
-        /* ── Docs ── */
-        .pd-docs-grid { display: flex; flex-wrap: wrap; gap: 14px; }
-        .pd-doc-thumb { cursor: pointer; }
-        .pd-doc-inner {
-          position: relative; width: 8rem; height: 10.5rem;
-          border: 2px solid var(--surf2); border-radius: 10px;
-          overflow: hidden; box-shadow: var(--shadow-sm); transition: transform 0.2s;
-        }
-        .pd-doc-blur {
-          position: absolute; inset: 0;
-          backdrop-filter: blur(3px); background: rgba(250,250,247,0.3); z-index: 1;
-        }
-        .pd-doc-label {
-          position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
-          font-family: 'Inconsolata', monospace; font-weight: 600; font-size: 1.1rem;
-          color: var(--ink); z-index: 2;
-        }
-        .pd-doc-placeholder {
-          background: linear-gradient(135deg, var(--acc-soft), var(--surf2));
-          border-color: var(--acc-border);
-          display: flex; align-items: center; justify-content: center;
-          flex-direction: column; gap: 8px;
-        }
-        .pd-doc-placeholder .pd-doc-label { position: static; font-size: 13px; }
-
-        /* ── No-matches ── */
-        .pd-no-matches {
-          display: flex; align-items: center; justify-content: space-between;
-          gap: 12px; flex-wrap: wrap;
-        }
-
-        /* ── In-flight analysis status loader ── */
-        .pd-ia-status-loader {
-          display: flex;
-          align-items: center;
-          justify-content: space-between;
-          gap: 16px;
-          flex-wrap: wrap;
-          padding: 24px !important;
-        }
-        .pd-ia-spinner-wrap {
-          display: flex;
-          align-items: center;
-          gap: 16px;
-        }
-        .pd-ia-status-title {
-          font-size: 13.5px;
-          font-weight: 600;
-          color: var(--ink);
-          margin: 0 0 3px;
-        }
-        .pd-ia-status-sub {
-          font-family: 'Inconsolata', monospace;
-          font-size: 11px;
-          color: var(--ink3);
-          margin: 0;
-          text-transform: uppercase;
-          letter-spacing: 0.08em;
-        }
-        .pd-ia-status-pill {
-          display: inline-flex;
-          align-items: center;
-          gap: 6px;
-          font-family: 'Inconsolata', monospace;
-          font-size: 10px;
-          font-weight: 600;
-          text-transform: uppercase;
-          letter-spacing: 0.10em;
-          padding: 4px 10px;
-          border-radius: 5px;
-          background: var(--amber-soft, rgba(251,191,36,0.12));
-          color: var(--amber, #b45309);
-          flex-shrink: 0;
-        }
-        .pd-ia-dot {
-          width: 6px; height: 6px;
-          border-radius: 50%;
-          background: var(--amber, #b45309);
-          animation: ia-pulse 1.4s ease-in-out infinite;
-        }
-        @keyframes ia-pulse {
-          0%, 100% { opacity: 1; transform: scale(1); }
-          50%       { opacity: 0.4; transform: scale(0.75); }
-        }
-          .cards-grid {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 16px;
-            align-items: start;  /* ← ADD THIS */
-          }
-
-        /* ── Action buttons ── */
-        .pd-action-btns { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
-
-        /* ══════════════════════════════
-           TABLET  ≤ 900px
-        ══════════════════════════════ */
-        @media (max-width: 900px) {
-          .pd-two-col { grid-template-columns: 1fr; }
-          .pd-tn-sep, .pd-tn-sub { display: none; }
-        }
-
-        /* ══════════════════════════════
-           MOBILE  ≤ 640px
-        ══════════════════════════════ */
-        @media (max-width: 640px) {
-          .dash-content { padding: 14px 14px 32px !important; }
-          .pd-page-hd { flex-direction: column !important; align-items: stretch !important; }
-          .pd-hd-actions { display: flex; flex-wrap: wrap; gap: 8px; width: 100%; }
-          .pd-hd-actions > * { flex: 1; justify-content: center; min-width: 80px; }
-          .pd-card-body { padding: 14px 16px; }
-          .pd-info-row { flex-direction: column; gap: 4px; }
-          .pd-info-label-wrap { width: auto; }
-          .pd-doc-inner { width: 6.5rem; height: 8.5rem; }
-          
-          .cards-grid { grid-template-columns: 1fr !important; }
-          .pd-action-btns { flex-direction: column; }
-          .pd-action-btns .btn-export { width: 100%; justify-content: center; }
-          .pd-tn-label { display: none; }
-          .tn-title { font-size: 13px; }
-          .pd-tn-center { display: none; }
-          .pd-ia-status-loader { flex-direction: column; align-items: flex-start; }
-        }
-
-        /* ══════════════════════════════
-           VERY SMALL  ≤ 380px
-        ══════════════════════════════ */
-        @media (max-width: 380px) {
-          .dash-content { padding: 10px 10px 24px !important; }
-          .pd-doc-inner { width: 5.5rem; height: 7rem; }
-          .page-title { font-size: clamp(15px, 5vw, 24px) !important; }
-        }
-          /* ── Search Limitations + Related IDs row ── */
-        .pd-sl-ri-row {
-          display: grid;
-          grid-template-columns: 1fr 1fr;
-          gap: 16px;
-          margin-bottom: 0;  /* SectionCard already adds margin-bottom: 20px */
-        }
-
-        @media (max-width: 900px) {
-          .pd-sl-ri-row { grid-template-columns: 1fr; }
-        }
-          @media (max-width: 640px) {
-          .claims-v2-cols {
-            grid-template-columns: 1fr !important;
-            gap: 20px !important;
-          }
-        }
-          /* Add a tablet step for the match cards grid — currently jumps straight from 3 cols to 1 */
-        @media (max-width: 1024px) and (min-width: 641px) {
-          .cards-grid { grid-template-columns: repeat(2, 1fr) !important; }
-        }
-
-        /* Prevent the whole content column from ever forcing page-level horizontal scroll */
-        .dash-content { min-width: 0; overflow-x: hidden; }
-
-        /* ── Source Info table/cards ── */
-        .src-info-table { width: 100%; border-collapse: collapse; }
-        .src-info-table th {
-          text-align: left; font-family: 'Inconsolata', monospace; font-size: 10px;
-          text-transform: uppercase; letter-spacing: 0.08em; color: var(--ink3);
-          padding: 8px 20px; border-bottom: 1px solid var(--rule2);
-        }
-        .src-info-table td {
-          padding: 10px 20px; font-size: 13px; color: var(--ink);
-          border-bottom: 1px solid var(--rule2);
-        }
-        .src-info-table tr:last-child td { border-bottom: none; }
-        .src-info-name { font-weight: 600; }
-
-        .src-info-cards { display: none; }
-
-        @media (max-width: 640px) {
-          .src-info-table { display: none; }
-          .src-info-cards { display: flex; flex-direction: column; }
-          .src-info-card {
-            padding: 12px 16px; border-bottom: 1px solid var(--rule2);
-            display: flex; flex-direction: column; gap: 6px;
-          }
-          .src-info-card:last-child { border-bottom: none; }
-          .src-info-card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
-          .src-info-card .src-info-name { font-size: 13px; }
-        }
-      `}</style>
       {/* ── Source Info modal ── */}
       {sourceInfoOpen && (
         <SourceInfoModal

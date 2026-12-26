@@ -16,24 +16,10 @@ const AnalysisStatusIcon = ({ status }) => {
     return (
       <span
         title={progress.detail}
-        style={{
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          width: 22,
-          height: 22,
-          flexShrink: 0,
-        }}
+        className="flex items-center justify-center size-5.5 shrink-0"
       >
         <span
-          style={{
-            width: 14,
-            height: 14,
-            border: '2px solid rgba(185,28,28,0.2)',
-            borderTop: '2px solid #B91C1C',
-            borderRadius: '50%',
-            animation: 'spinLoader 0.8s linear infinite',
-          }}
+          className="size-3.5 border-2 border-danger/20 border-t-2 border-t-danger rounded-full animate-spin"
         />
       </span>
     );
@@ -44,23 +30,14 @@ const AnalysisStatusIcon = ({ status }) => {
     return (
       <span
         title="Infringement analysis failed"
-        style={{
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          width: 22,
-          height: 22,
-          borderRadius: '50%',
-          background: 'rgba(185,28,28,0.10)',
-          flexShrink: 0,
-        }}
+        className="flex items-center justify-center size-5.5 rounded-full bg-danger-tint shrink-0"
       >
         <svg
           width="11"
           height="11"
           viewBox="0 0 24 24"
           fill="none"
-          stroke="#B91C1C"
+          stroke="var(--color-danger)"
           strokeWidth="2.5"
           strokeLinecap="round"
           strokeLinejoin="round"
@@ -130,208 +107,135 @@ const ProjectCard = ({
   const isAbandoned = s === 'abandoned';
 
   const badgeClass = isExpired ? 'expired' : isAbandoned ? 'abandoned' : 'patented';
-  const fillClass  = isExpired ? 'red' : isAbandoned ? 'grey' : 'green';
-  const dotColor   = isExpired ? 'var(--red, #B91C1C)' : isAbandoned ? 'var(--ink3, #8C8C84)' : 'var(--accent, #2E7D32)';
   const badgeLabel = isExpired ? 'Expired' : isAbandoned ? 'Abandoned' : 'Patented';
 
   const pct        = Math.min(100, Math.max(0, progress || 0));
-  const filledDots = Math.round((pct / 100) * 5);
+
+  // Display only: what the Similarity column shows
+  const simLabel        = riskLevel === 'high' ? 'High similarity' : riskLevel === 'medium' ? 'Medium similarity' : '';
+  const showScore       = pct > 50;
+  const analysisRunning = isAnalysisInFlight(infringementAnalysisStatus);
+  const analysisFailed  = isAnalysisFailed(infringementAnalysisStatus);
+  // Display only: colour of the card's left edge
+  const edgeTone = analysisRunning ? 'run'
+    : analysisFailed ? 'fail'
+    : (simLabel || showScore) ? (riskLevel || 'low')
+    : 'none';
 
   return (
-    <>
-      <div onClick={handleCardClick} className={`pcard ${badgeClass}`} style={{ cursor: 'pointer' }}>
+    <div onClick={handleCardClick} className={`list-row list-cols-patent edge-card edge-${edgeTone}`}>
 
-        <div className="pcard-top" style={{ flexWrap: 'wrap', gap: 4 }}>
-          {/* ── Left: status + risk badges ── */}
-          <span className={`pcard-badge ${badgeClass}`}>
-            <span className="pcard-dot" />
-            {badgeLabel}
-          </span>
-
-          {riskLevel === 'high' && (
-            <span className="pcard-badge expired">
-              <span className="pcard-dot" />
-              High Risk
-            </span>
-          )}
-          {riskLevel === 'medium' && (
-            <span className="pcard-badge abandoned">
-              <span className="pcard-dot" />
-              Med Risk
-            </span>
-          )}
-
-          {/* ── Right: NEW + analysis icon + ext button — always pinned to the right ── */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginLeft: 'auto' }}>
-            <AnalysisStatusIcon status={infringementAnalysisStatus} />
-
-            {hasUpdates && (
-              <span
-                style={{
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: 3,
-                  background: 'linear-gradient(135deg, #16a34a 0%, #15803d 100%)',
-                  color: '#fff',
-                  fontSize: 8,
-                  fontFamily: "'Inconsolata', monospace",
-                  fontWeight: 800,
-                  textTransform: 'uppercase',
-                  letterSpacing: '0.14em',
-                  padding: '3px 7px 3px 5px',
-                  borderRadius: 4,
-                  flexShrink: 0,
-                  boxShadow: '0 1px 4px rgba(22,163,74,0.35)',
-                }}
-              >
-                <span style={{
-                  width: 5,
-                  height: 5,
-                  borderRadius: '50%',
-                  background: '#fff',
-                  opacity: 0.9,
-                  animation: 'ia-pulse 1.2s ease-in-out infinite',
-                  flexShrink: 0,
-                }} />
-                Updates
-              </span>
-            )}
-
-            <div className="sb-folder-menu-wrap" ref={menuRef} style={{ position: 'relative' }}>
-              <button
-                className="card-ext"
-                aria-label="Move to folder"
-                onClick={(e) => { e.stopPropagation(); setMenuOpen(v => !v); }}
-              >
-                <MoreVertical size={13} />
-              </button>
-
-              {menuOpen && (
-                <div
-                  className="pcard-folder-menu"
-                  onClick={(e) => e.stopPropagation()}
-                >
-                  <div className="pcard-folder-menu-title">
-                    <FolderInput size={12} /> Move to folder
-                  </div>
-
-                  <button
-                    className={`pcard-folder-item${(!currentFolderIds.length) ? ' active' : ''}`}
-                    onClick={() => { onMoveToFolder?.(id, UNSORTED_ID, currentFolderIds); setMenuOpen(false); }}
-                  >
-                    <Folder size={13} /> Unsorted
-                  </button>
-
-                  {folders.length === 0 && (
-                    <div className="pcard-folder-empty">No folders yet</div>
-                  )}
-
-                  {folders.map((folder) => (
-                    <button
-                      key={folder._id}
-                      className={`pcard-folder-item${currentFolderIds.includes(folder._id) ? ' active' : ''}`}
-                      onClick={() => { onMoveToFolder?.(id, folder._id, currentFolderIds); setMenuOpen(false); }}
-                    >
-                      <Folder size={13} />
-                      <span>{folder.folder_name || folder.name}</span>
-                    </button>
-                  ))}
-                </div>
-              )}
-            </div>
-
-            <button
-              className="card-ext"
-              aria-label="Open"
-              onClick={e => { e.stopPropagation(); handleCardClick(); }}
-            >
-              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
-                <polyline points="15 3 21 3 21 9"/>
-                <line x1="10" y1="14" x2="21" y2="3"/>
-              </svg>
-            </button>
-          </div>
-        </div>
-
-        <div className="pcard-title">{displayTitle}</div>
-
-        <div className="pcard-num">
-          <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
-            <circle cx="12" cy="12" r="10"/>
-          </svg>
-          {patentNumber}
-        </div>
-        {pct > 50 && (
-          <div className="pcard-progress">
-
-            <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 4 }}>
-              <span style={{
-                fontFamily: "'Inconsolata', monospace", fontSize: 9,
-                textTransform: 'uppercase', letterSpacing: '0.10em', color: 'var(--ink3)',
-              }}>
-                Overlap Score
-              </span>
-              <span style={{
-                fontFamily: "'Libre Baskerville', serif", fontSize: 13, fontWeight: 700,
-                color: isExpired ? 'var(--red)' : isAbandoned ? 'var(--ink3)' : 'var(--accent)',
-              }}>
-                {pct}%
-              </span>
-            </div>
-
-            <div className="prog-track">
-              <div className={`prog-fill ${fillClass}`} style={{ width: `${pct}%` }} />
-            </div>
-            <div className="prog-dots" style={{ color: dotColor }}>
-              {[...Array(5)].map((_, i) => (
-                <div key={i} className="pdot" style={{ opacity: i < filledDots ? 0.35 : 0.1 }} />
-              ))}
-            </div>
-          </div>
-        )}
-        <div className="pcard-foot">
-          <div className="pcard-time">
-            <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
-              <circle cx="12" cy="12" r="10"/>
-              <polyline points="12 6 12 12 16 14"/>
-            </svg>
-            {updatedAt}
-          </div>
-
-          {matchesCount > 0 && (
-            <div style={{ fontSize: 11, color: 'var(--amber, #B45309)', fontWeight: 600 }}>
-              {matchesCount} match{matchesCount !== 1 ? 'es' : ''}
-            </div>
-          )}
-        </div>
-
+      {/* Patent */}
+      <div className="row-main min-w-0">
+        <div className="row-num">{patentNumber}</div>
+        <div className="row-name">{displayTitle}</div>
       </div>
 
-      <style>{`
-        .pcard-folder-menu {
-          position: absolute; top: 26px; right: 0; z-index: 50;
-          background: var(--panel, #fff); border: 1px solid var(--rule);
-          border-radius: 8px; box-shadow: 0 6px 20px rgba(0,0,0,0.15);
-          min-width: 180px; max-height: 220px; overflow-y: auto; padding: 4px;
-        }
-        .pcard-folder-menu-title {
-          display: flex; align-items: center; gap: 6px;
-          font-size: 10px; text-transform: uppercase; letter-spacing: 0.08em;
-          color: var(--ink3); padding: 6px 8px 4px;
-        }
-        .pcard-folder-item {
-          display: flex; align-items: center; gap: 8px; width: 100%;
-          text-align: left; padding: 7px 8px; font-size: 12.5px;
-          background: none; border: none; border-radius: 5px; cursor: pointer;
-          color: var(--ink1);
-        }
-        .pcard-folder-item:hover { background: var(--rule2); }
-        .pcard-folder-item.active { font-weight: 600; color: var(--accent); }
-        .pcard-folder-item span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-        .pcard-folder-empty { padding: 6px 8px; font-size: 12px; color: var(--ink3); }
-      `}</style>
-    </>
+      {/* Status */}
+      <span className={`status-dot ${badgeClass}`}>
+        <span className="pcard-dot" />
+        {badgeLabel}
+      </span>
+
+      {/* Similarity. Same rules as before: the label shows for medium or high, the score above 50 */}
+      <div className="row-sim">
+        {(simLabel || showScore) && (
+          <div className="sim-top">
+            <span>{simLabel || 'Overlap score'}</span>
+            {showScore && <b title="Overlap score">{pct}%</b>}
+          </div>
+        )}
+        {showScore && (
+          <div className="sim-track" aria-hidden="true">
+            <div className={`sim-fill ${riskLevel}`} style={{ width: `${pct}%` }} />
+            <i className="left-[70%]" />
+            <i className="left-[90%]" />
+          </div>
+        )}
+        {matchesCount > 0 && (
+          <div className="row-sub">{matchesCount} match{matchesCount !== 1 ? 'es' : ''}</div>
+        )}
+        {analysisRunning && (
+          <div className="sim-state">
+            <span className="sim-state-label">
+              <AnalysisStatusIcon status={infringementAnalysisStatus} />
+              {getAnalysisProgressMessage(infringementAnalysisStatus).title}
+            </span>
+            <div className="sim-track overflow-hidden" aria-hidden="true"><div className="sim-run" /></div>
+          </div>
+        )}
+        {analysisFailed && (
+          <div className="sim-state">
+            <span className="sim-state-label text-danger">
+              <AnalysisStatusIcon status={infringementAnalysisStatus} />
+              Analysis failed
+            </span>
+          </div>
+        )}
+        {!simLabel && !showScore && !(matchesCount > 0) && !analysisRunning && !analysisFailed && (
+          <span className="text-soft">No findings yet</span>
+        )}
+      </div>
+
+      {/* Last finding */}
+      <div className="row-when">
+        <div className="row-time">{updatedAt}</div>
+        {hasUpdates && <span className="tag-new">New updates</span>}
+      </div>
+
+      {/* Actions */}
+      <div className="row-acts">
+        <div className="relative" ref={menuRef}>
+          <button
+            className="card-ext"
+            aria-label="Move to folder"
+            onClick={(e) => { e.stopPropagation(); setMenuOpen(v => !v); }}
+          >
+            <MoreVertical size={16} />
+          </button>
+
+          {menuOpen && (
+            <div
+              className="pcard-folder-menu"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="pcard-folder-menu-title">
+                <FolderInput size={12} /> Move to folder
+              </div>
+
+              <button
+                className={`pcard-folder-item${(!currentFolderIds.length) ? ' active' : ''}`}
+                onClick={() => { onMoveToFolder?.(id, UNSORTED_ID, currentFolderIds); setMenuOpen(false); }}
+              >
+                <Folder size={13} /> Unsorted
+              </button>
+
+              {folders.length === 0 && (
+                <div className="pcard-folder-empty">No folders yet</div>
+              )}
+
+              {folders.map((folder) => (
+                <button
+                  key={folder._id}
+                  className={`pcard-folder-item${currentFolderIds.includes(folder._id) ? ' active' : ''}`}
+                  onClick={() => { onMoveToFolder?.(id, folder._id, currentFolderIds); setMenuOpen(false); }}
+                >
+                  <Folder size={13} />
+                  <span>{folder.folder_name || folder.name}</span>
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+        <button
+          className={`btn-export row-review${riskLevel === 'high' ? ' high' : ''}`}
+          aria-label="Open"
+          onClick={e => { e.stopPropagation(); handleCardClick(); }}
+        >
+          Review
+        </button>
+      </div>
+    </div>
   );
 };
 
