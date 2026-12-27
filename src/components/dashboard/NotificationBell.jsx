@@ -23,11 +23,13 @@ const NotificationBell = ({ patents = [], onPatentClick }) => {
   }, []);
 
   return (
-    <div ref={ref} className="relative">
+    <div ref={ref} className="tn-notifications">
       {/* ── Bell button ── */}
       <button
+        type="button"
         className="tn-icon relative"
         aria-label="Notifications"
+        aria-expanded={open}
         onClick={() => setOpen(o => !o)}
       >
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
@@ -45,7 +47,7 @@ const NotificationBell = ({ patents = [], onPatentClick }) => {
 
       {/* ── Dropdown ── */}
       {open && (
-        <div className="absolute top-[calc(100%_+_10px)] right-0 w-90 max-w-[calc(100vw-36px)] bg-white rounded-panel shadow-pop z-999 overflow-hidden">
+        <div className="tn-notifications-panel">
           {/* Header */}
           <div className="py-3 px-4 border-b border-b-line flex items-center justify-between">
             <span className="text-xs font-semibold text-soft">

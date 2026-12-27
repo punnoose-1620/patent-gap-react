@@ -211,6 +211,14 @@
   .tn-icon:hover {
     @apply bg-press;
   }
+  .tn-notifications {
+    @apply relative;
+  }
+  .tn-notifications-panel {
+    @apply absolute w-90 max-w-[calc(100vw-36px)] bg-white rounded-panel shadow-pop z-999 overflow-hidden;
+    inset-block-start: calc(100% + 10px);
+    inset-inline-end: 0;
+  }
   .tn-vsep {
     @apply hidden;
   }
@@ -1109,7 +1117,15 @@
       @apply -right-23;
     }
     .topnav {
-      @apply flex-wrap;
+      @apply relative flex-wrap;
+    }
+    .tn-notifications {
+      @apply static;
+    }
+    .tn-notifications-panel {
+      /* On narrow screens the bell sits left of two other controls. */
+      inset-inline-end: .75rem;
+      max-width: calc(100% - 1.5rem);
     }
     .tn-center {
       @apply order-3 flex-[1_0_100%] max-w-none;

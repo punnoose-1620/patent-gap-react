@@ -14,9 +14,9 @@ Static comparison of the old app at `main` (`b765a58`) and the replacement at `n
 
 - **Hidden: one-click filter reset.** The View All control cleared search and status in the current folder. Its handler remains, but the redesign hides the button. The filters can still be cleared individually. See [`DashboardPage.jsx`](src/pages/dashboard/DashboardPage.jsx).
 - **Missing: sticky dashboard toolbar.** Search, notifications, logout, and the narrow-screen sidebar opener scroll out of reach on long lists. Compare old `src/styles/patent-gap.css` with `.topnav` in [`app.css`](src/styles/app.css).
-- **Potential narrow-screen regression: clipped notifications.** The panel is right-aligned to the bell while Home and Logout sit to its right. The declared widths can place the left side of the panel off-screen at phone widths. Confirm in a browser before closing this item. See [`NotificationBell.jsx`](src/components/dashboard/NotificationBell.jsx) and [`app.css`](src/styles/app.css).
-- **Accessibility regression: icon-only logout.** When the new breakpoint hides the text, the logout button has no replacement accessible name. This affects widths such as 640px, where the old button had visible text. See [`DashboardPage.jsx`](src/pages/dashboard/DashboardPage.jsx) and `.tn-btn > span` in [`app.css`](src/styles/app.css).
 - **Changed meaning: “Last finding” isn't a finding date.** The new column displays the case's update timestamp, falling back to its creation date, and can show a date for cases with no findings. The old card displayed this as case activity. See [`DashboardPage.jsx`](src/pages/dashboard/DashboardPage.jsx) and [`ProjectCard.jsx`](src/components/dashboard/ProjectCard.jsx).
+
+Resolved after the cutover: the mobile notification panel now fits inside the toolbar, and the icon-only logout button retains its accessible name.
 
 ## Public site and account navigation
 
