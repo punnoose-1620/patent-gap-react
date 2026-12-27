@@ -34,6 +34,7 @@ import {
   getAnalysisProgressMessage,
   isAnalysisPartial,
 } from '../../utils/infringementAnalysisStatus';
+import { isNestedInfringement, uniqueInfringements } from '../../utils/infringementMatches';
 
 import InfringementAnalysisStatus from '../../components/dashboard/InfringementAnalysisStatus';
 
@@ -228,10 +229,7 @@ const normaliseMatch = (m) => {
   const getMatchDate = (m) =>
     m?.last_updated || m?.updated_date || m?.date || m?.created_date || m?.updatedAt || null;
 
-  const hasSimilarClaims = Array.isArray(m.similar_claims) && m.similar_claims.length > 0;
-  const hasNestedInfringements = Boolean(m.case_id) && Array.isArray(m.infringements) && m.infringements.length > 0;
-
-  if (hasNestedInfringements && !hasSimilarClaims) {
+  if (isNestedInfringement(m)) {
     console.log('entered 1');
     return {
       type:          'patent',
@@ -912,32 +910,7 @@ console.log('🧾 displayClaims at render:', displayClaims, typeof displayClaims
 
 
   
-    const rawPotentialMatches = realMatches.length > 0
-    ? realMatches.map(m => {
-        const normalised = normaliseMatch(m);
-        console.log(`🔍 [${normalised.type.toUpperCase()}] Normalised match789:`, normalised);
-        return normalised;
-      })
-    : [];
-
-    // ── Dedupe by id (case_id / product_id / entry_id) — keep first occurrence only.
-    // Prevents the same patent/product rendering twice as separate MatchCards
-    // when the same id appears more than once in realMatches (e.g. duplicate
-    // infringement records from a re-run analysis that got appended instead
-    // of replaced upstream). Items with no usable id (undefined/null/'N/A')
-    // are never deduped against each other — better to over-show than to
-    // silently drop a real match because of a missing id.
-    const seenMatchIds = new Set();
-    const potentialMatches = rawPotentialMatches.filter(m => {
-      const key = m?.id ?? m?._entryId;
-      if (key === undefined || key === null || key === 'N/A') return true;
-      if (seenMatchIds.has(key)) {
-        console.log('🚫 Dropping duplicate match id:', key, m?.title);
-        return false;
-      }
-      seenMatchIds.add(key);
-      return true;
-    });
+    const potentialMatches = uniqueInfringements(realMatches).map(normaliseMatch);
 
     console.log('🃏 All potential matches (deduped):', JSON.stringify(potentialMatches, null, 2));
 

@@ -17,6 +17,7 @@ const patentSlice = createSlice({
       patentsAnalyzed: 0,
       highRiskMatches: 0,
       clearedPatents: 0,
+      requestStatus: 'idle',
       lastScanDate: null,
       newResults: 0,
     },

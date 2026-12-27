@@ -21,6 +21,7 @@ import {
   isAnalysisInFlight,
   isAnalysisCompleted,
 } from '../../utils/infringementAnalysisStatus';
+import { getDashboardMatchCount } from '../../utils/infringementMatches';
 
 const getStatusShorthand = (status) => {
   status = String(status || '');
@@ -44,11 +45,15 @@ const formatTimeAgo = (dateString) => {
   return `${Math.floor(diffInSeconds / 604800)} weeks ago`;
 };
 
-const formatDate = (dateString) => {
-  if (!dateString) return 'Unknown';
-  return new Date(dateString).toLocaleDateString('en-US', {
+const getLastScanLabel = ({ requestStatus, lastScanDate }) => {
+  if (requestStatus === 'loading') return 'Last scan: Loading...';
+  if (requestStatus === 'error') return 'Couldn’t load scan status.';
+  if (requestStatus !== 'loaded') return null;
+  const date = lastScanDate ? new Date(lastScanDate) : null;
+  if (!date || Number.isNaN(date.getTime())) return 'Last scan: Not available';
+  return `Last scan: ${date.toLocaleDateString('en-US', {
     year: 'numeric', month: 'long', day: 'numeric'
-  });
+  })}`;
 };
 /*
 const calculatePatentRisk = (infringements = []) => {
@@ -445,7 +450,7 @@ export default function DashboardPage() {
       filedDate: p.filedDate || p.filed_date,
       keywords: p.keywords,
       description: p.description,
-      matchesCount: p.matchCount || p.match_count || 0,
+      matchesCount: getDashboardMatchCount(p),
       riskLevel,
       isHighRisk: riskLevel === 'high',
       highRiskCount: riskLevel === 'high' ? 1 : 0,
@@ -920,10 +925,8 @@ export default function DashboardPage() {
                 <div className="weekly-side">
                   <span className="status-dot"><span className="pcard-dot" />Active</span>
                   <span className="font-semibold">{patents.stats.newResults || 0} new results</span>
-                  <span className="text-xs text-soft">
-                    {patents.stats.lastScanDate
-                      ? `Last scan: ${formatDate(patents.stats.lastScanDate)}`
-                      : 'Last scan: Loading...'}
+                  <span className="text-xs text-soft" role="status">
+                    {getLastScanLabel(patents.stats)}
                   </span>
                 </div>
               </div>

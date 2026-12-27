@@ -12,6 +12,8 @@ import { X, ExternalLink, Download } from 'lucide-react';
 import { useState, useEffect } from 'react';
 import { patentApi } from '../../api/patentApi';
 
+const nonblankTitle = (value) => typeof value === 'string' ? value.trim() : '';
+
 const getSimilarityScoreClass = (score) => {
   if (score >= 0.9) return 'high';
   if (score >= 0.7) return 'medium';
@@ -125,7 +127,7 @@ const normaliseInfringement = (m) => {
   if (hasNestedInfringements && !hasSimilarClaims) {
     return {
       type:          'patent',
-      title:         m.entry_title || m.title || `Case ${m.case_id}`,
+      title:         nonblankTitle(m.entry_title) || nonblankTitle(m.title) || `Case ${m.case_id}`,
       id:            m.case_id,
       url:           m.document_urls?.[0] || m.entry_url || m.url || null,
       source:        m.source || 'unknown',
@@ -154,7 +156,7 @@ const normaliseInfringement = (m) => {
 
   return {
     type:          'patent',
-    title:         m.entry_title || m.title || 'Untitled',
+    title:         nonblankTitle(m.entry_title) || nonblankTitle(m.title) || 'Untitled',
     id:            m.entry_id   || m.patent || m.case_id || 'N/A',
     url:           m.document_urls?.[0] || m.documents?.[0]?.url || m.entry_url || m.url || null,
     source:        m.source || m.documents?.[0]?.source || 'unknown',
@@ -259,11 +261,14 @@ const InfringementModal = ({
   // Fetch + normalise
   useEffect(() => {
     if (!caseId || !infringementId) return;
+    let active = true;
     const fetchData = async () => {
       setLoading(true);
       setError(null);
+      setSameAsPatent(false);
       try {
         const fetchedCase = await patentApi.getCaseById(caseId);
+        if (!active) return;
         setCaseData(fetchedCase);
 
         const found = (fetchedCase.infringements || []).find(
@@ -281,18 +286,25 @@ const InfringementModal = ({
           if (found.same_as_patent) {
             setSameAsPatent(true);
           } else {
-            const isSame = await patentApi.checkSamePatent(fetchedCase.title, found.entry_title);
-            setSameAsPatent(isSame);
+            const caseTitle = nonblankTitle(fetchedCase.title);
+            const matchTitle = nonblankTitle(found.entry_title) || nonblankTitle(found.title);
+            if (caseTitle && matchTitle) {
+              const isSame = await patentApi.checkSamePatent(caseTitle, matchTitle);
+              if (active) setSameAsPatent(isSame);
+            }
           }
         }
       } catch (err) {
-        console.error('Error loading infringement details:', err);
-        setError(err?.message || 'Unknown error');
+        if (active) {
+          console.error('Error loading infringement details:', err);
+          setError(err?.message || 'Unknown error');
+        }
       } finally {
-        setLoading(false);
+        if (active) setLoading(false);
       }
     };
     fetchData();
+    return () => { active = false; };
   }, [caseId, infringementId]);
 
   if (!match) return null;

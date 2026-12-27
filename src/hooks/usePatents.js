@@ -1,4 +1,4 @@
-import { useCallback } from "react"; // ← add this
+import { useCallback, useRef } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import {
   setPatents,
@@ -14,6 +14,7 @@ import { patentApi } from "../api/patentApi";
 
 export const usePatents = () => {
   const dispatch = useDispatch();
+  const statsRequest = useRef(null);
   const { setLoading, setError } = useUI();
   const session = JSON.parse(localStorage.getItem('session') || '{}');
   const userId = session?.user_id || session?.user?.id || null;
@@ -52,11 +53,19 @@ export const usePatents = () => {
     }
   }, [dispatch]); // ← only dispatch as dependency (it's stable from Redux)
 
-  const loadStats = useCallback(async () => {
-    try {
-      const stats = await patentApi.getStats(userId);
-      console.log('Loaded stats:', stats);
-      if (stats) {
+  const loadStats = useCallback(() => {
+    if (statsRequest.current?.userId === userId) return statsRequest.current.promise;
+
+    const request = { userId };
+    statsRequest.current = request;
+    dispatch(setStats({ requestStatus: 'loading' }));
+    request.promise = (async () => {
+      try {
+        const stats = await patentApi.getStats(userId);
+        if (statsRequest.current !== request) return;
+        if (!stats || typeof stats !== 'object' || Array.isArray(stats) || stats.success === false) {
+          throw new Error('Invalid statistics response');
+        }
         dispatch(setStats({
           activeScans: stats.activeScans || 0,
           patentsAnalyzed: stats.patentsAnalyzed || 0,
@@ -64,11 +73,18 @@ export const usePatents = () => {
           clearedPatents: stats.clearedPatents || 0,
           lastScanDate: stats.lastScanDate || null,
           newResults: stats.newResults || 0,
+          requestStatus: 'loaded',
         }));
+      } catch (error) {
+        if (statsRequest.current === request) {
+          dispatch(setStats({ requestStatus: 'error' }));
+          console.error('Failed to load stats:', error);
+        }
+      } finally {
+        if (statsRequest.current === request) statsRequest.current = null;
       }
-    } catch (error) {
-      console.error('Failed to load stats:', error);
-    }
+    })();
+    return request.promise;
   }, [dispatch, userId]);
 
   const fetchFromUspto = async (patentNumber) => {
